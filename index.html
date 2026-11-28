@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make Your Own AD — Ad Creator Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700;900&family=Poppins:wght@500;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    canvas { max-width: 100%; max-height: 72vh; height: auto; width: auto; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-lg shadow-lg">
+        AD
+      </div>
+      <div>
+        <h1 class="font-extrabold text-lg tracking-tight text-white">Make Your Own AD</h1>
+        <p class="text-xs text-slate-400">Instant High-DPI Social & Display Ad Studio</p>
+      </div>
+    </div>
+
+    <!-- Preset Templates -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Templates:</span>
+      <button onclick="applyPreset('sale')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-indigo-600 transition">Product Sale</button>
+      <button onclick="applyPreset('event')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-indigo-600 transition">Event Poster</button>
+      <button onclick="applyPreset('story')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-indigo-600 transition">Social Story</button>
+      <button onclick="applyPreset('local')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-indigo-600 transition">Local Business</button>
+    </div>
+
+    <!-- Download Button -->
+    <button onclick="downloadAd()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm shadow-lg shadow-indigo-500/20 flex items-center gap-2 transition">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+      </svg>
+      Export PNG
+    </button>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+    
+    <!-- Left Sidebar Controls -->
+    <aside class="lg:col-span-4 xl:col-span-4 border-r border-slate-800 bg-slate-900/50 p-5 overflow-y-auto space-y-5 max-h-[calc(100vh-68px)]">
+      
+      <!-- Tabs -->
+      <div class="grid grid-cols-4 gap-1 bg-slate-800/80 p-1 rounded-xl text-xs font-semibold">
+        <button onclick="switchTab('copy')" id="tab-copy" class="py-2 rounded-lg bg-indigo-600 text-white">Copy</button>
+        <button onclick="switchTab('media')" id="tab-media" class="py-2 rounded-lg text-slate-300 hover:text-white">Media</button>
+        <button onclick="switchTab('style')" id="tab-style" class="py-2 rounded-lg text-slate-300 hover:text-white">Style</button>
+        <button onclick="switchTab('extras')" id="tab-extras" class="py-2 rounded-lg text-slate-300 hover:text-white">Extras</button>
+      </div>
+
+      <!-- TAB 1: COPY -->
+      <div id="panel-copy" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Brand / Website Name</label>
+          <input id="brandInput" type="text" value="MAKEYOUROWNAD.IN" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Main Headline</label>
+          <textarea id="headlineInput" rows="2" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500">MEGA FESTIVE SALE IS LIVE</textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Subheadline / Offer Details</label>
+          <textarea id="subheadInput" rows="2" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500">Flat 50% OFF on top collections. Free express delivery across India.</textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">CTA Button Text</label>
+            <input id="ctaInput" type="text" value="Shop Now →" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Price / Promo Tag</label>
+            <input id="priceInput" type="text" value="Starting ₹499" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MEDIA -->
+      <div id="panel-media" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Upload Custom Product / Background Image</label>
+          <input id="imageUpload" type="file" accept="image/*" onchange="handleImageUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 bg-slate-800 rounded-lg p-1.5 border border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Or Pick a Sample Photo</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">⌚ Smart Watch</button>
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">👟 Red Sneakers</button>
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">🎧 Headphones</button>
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">☕ Cafe & Coffee</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Image Overlay Darkness</label>
+          <input id="overlayInput" type="range" min="10" max="90" value="55" oninput="renderAd()" class="w-full accent-indigo-500" />
+        </div>
+        <button onclick="clearImage()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-rose-600/80 text-xs font-semibold transition">Remove Background Image</button>
+      </div>
+
+      <!-- TAB 3: STYLE -->
+      <div id="panel-style" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Ad Format / Aspect Ratio</label>
+          <select id="ratioInput" onchange="updateCanvasDimensions()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="1:1">Square Post (1:1 — 1080×1080)</option>
+            <option value="9:16">Vertical Story / Reel (9:16 — 1080×1920)</option>
+            <option value="16:9">Landscape Banner (16:9 — 1280×720)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Font Family</label>
+          <select id="fontInput" onchange="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="Poppins">Poppins (Bold Modern)</option>
+            <option value="Inter">Inter (Clean Minimal)</option>
+            <option value="Playfair Display">Playfair Display (Luxury Editorial)</option>
+            <option value="Space Grotesk">Space Grotesk (Tech & Startup)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Gradient Start</label>
+            <input id="bg1Input" type="color" value="#1e1b4b" oninput="renderAd()" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Gradient End</label>
+            <input id="bg2Input" type="color" value="#7e22ce" oninput="renderAd()" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Accent Color</label>
+            <input id="accentInput" type="color" value="#facc15" oninput="renderAd()" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Text Alignment</label>
+          <select id="alignInput" onchange="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="left">Left Aligned</option>
+            <option value="center">Center Aligned</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 4: EXTRAS -->
+      <div id="panel-extras" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Corner Badge / Sticker</label>
+          <input id="badgeInput" type="text" value="LIMITED TIME" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-sm text-slate-300">Show Decorative Border Frame</span>
+          <input id="borderInput" type="checkbox" checked onchange="renderAd()" class="w-4 h-4 accent-indigo-500" />
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Show Glow Spotlight Effect</span>
+          <input id="glowInput" type="checkbox" checked onchange="renderAd()" class="w-4 h-4 accent-indigo-500" />
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Right Live Canvas Preview -->
+    <section class="lg:col-span-8 xl:col-span-8 flex flex-col items-center justify-center p-6 bg-slate-950 relative">
+      <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-2xl flex items-center justify-center">
+        <canvas id="adCanvas" width="1080" height="1080" class="rounded-xl shadow-lg"></canvas>
+      </div>
+      <p class="text-xs text-slate-500 mt-3">Live High-DPI Preview • Click "Export PNG" in the top right to save</p>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('adCanvas');
+    const ctx = canvas.getContext('2d');
+    let bgImage = null;
+
+    function switchTab(tab) {
+      ['copy', 'media', 'style', 'extras'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'py-2 rounded-lg bg-indigo-600 text-white';
+        } else {
+          btn.className = 'py-2 rounded-lg text-slate-300 hover:text-white';
+        }
+      });
+    }
+
+    function updateCanvasDimensions() {
+      const ratio = document.getElementById('ratioInput').value;
+      if (ratio === '1:1') {
+        canvas.width = 1080;
+        canvas.height = 1080;
+      } else if (ratio === '9:16') {
+        canvas.width = 1080;
+        canvas.height = 1920;
+      } else if (ratio === '16:9') {
+        canvas.width = 1280;
+        canvas.height = 720;
+      }
+      renderAd();
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          bgImage = img;
+          renderAd();
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleImage(url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        bgImage = img;
+        renderAd();
+      };
+      img.src = url;
+    }
+
+    function clearImage() {
+      bgImage = null;
+      document.getElementById('imageUpload').value = '';
+      renderAd();
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight, align) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+
+      context.textAlign = align;
+      lines.forEach((l, i) => {
+        context.fillText(l, x, y + i * lineHeight);
+      });
+      return y + lines.length * lineHeight;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderAd() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const bg1 = document.getElementById('bg1Input').value;
+      const bg2 = document.getElementById('bg2Input').value;
+      const accent = document.getElementById('accentInput').value;
+      const font = document.getElementById('fontInput').value;
+      const align = document.getElementById('alignInput').value;
+      const brand = document.getElementById('brandInput').value.trim();
+      const headline = document.getElementById('headlineInput').value.trim();
+      const subhead = document.getElementById('subheadInput').value.trim();
+      const cta = document.getElementById('ctaInput').value.trim();
+      const price = document.getElementById('priceInput').value.trim();
+      const badge = document.getElementById('badgeInput').value.trim();
+      const showBorder = document.getElementById('borderInput').checked;
+      const showGlow = document.getElementById('glowInput').checked;
+      const overlayAlpha = parseInt(document.getElementById('overlayInput').value, 10) / 100;
+
+      // 1. Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, bg1);
+      grad.addColorStop(1, bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Background Image (Cover)
+      if (bgImage) {
+        const imgRatio = bgImage.width / bgImage.height;
+        const canvasRatio = w / h;
+        let drawW, drawH, drawX, drawY;
+        if (imgRatio > canvasRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+          drawX = (w - drawW) / 2;
+          drawY = 0;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+          drawX = 0;
+          drawY = (h - drawH) / 2;
+        }
+        ctx.drawImage(bgImage, drawX, drawY, drawW, drawH);
+        ctx.fillStyle = `rgba(10, 10, 25, ${overlayAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 3. Glow Spotlight
+      if (showGlow) {
+        const radGrad = ctx.createRadialGradient(w * 0.8, h * 0.2, 20, w * 0.8, h * 0.2, w * 0.65);
+        radGrad.addColorStop(0, accent + '44');
+        radGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = radGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 4. Decorative Frame
+      const pad = Math.round(Math.min(w, h) * 0.055);
+      if (showBorder) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 3;
+        roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, 28);
+        ctx.stroke();
+      }
+
+      const contentX = align === 'center' ? w / 2 : pad * 1.6;
+      const maxTextWidth = w - pad * 3.2;
+
+      // 5. Top Brand Header
+      let cursorY = pad * 2.1;
+      if (brand) {
+        ctx.font = `700 ${Math.round(w * 0.024)}px "${font}", sans-serif`;
+        ctx.fillStyle = accent;
+        ctx.textAlign = align;
+        ctx.fillText(brand.toUpperCase(), contentX, cursorY);
+      }
+
+      // 6. Top-Right Sticker Badge
+      if (badge) {
+        ctx.font = `800 ${Math.round(w * 0.022)}px "${font}", sans-serif`;
+        const bw = ctx.measureText(badge).width + 44;
+        const bh = Math.round(w * 0.052);
+        const bx = align === 'center' ? (w - bw) / 2 : w - pad * 1.6 - bw;
+        const by = pad * 1.5;
+        ctx.fillStyle = accent;
+        roundRect(ctx, bx, by, bw, bh, bh / 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(badge.toUpperCase(), bx + bw / 2, by + bh * 0.66);
+      }
+
+      // 7. Headline
+      cursorY = h * 0.36;
+      const headSize = Math.round(w * 0.078);
+      ctx.font = `900 ${headSize}px "${font}", sans-serif`;
+      ctx.fillStyle = '#ffffff';
+      cursorY = wrapText(ctx, headline, contentX, cursorY, maxTextWidth, headSize * 1.12, align);
+
+      // 8. Subheadline
+      cursorY += Math.round(h * 0.025);
+      const subSize = Math.round(w * 0.032);
+      ctx.font = `500 ${subSize}px "${font}", sans-serif`;
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.88)';
+      cursorY = wrapText(ctx, subhead, contentX, cursorY, maxTextWidth * 0.9, subSize * 1.4, align);
+
+      // 9. Price Tag Pill
+      if (price) {
+        cursorY += Math.round(h * 0.045);
+        ctx.font = `800 ${Math.round(w * 0.036)}px "${font}", sans-serif`;
+        ctx.fillStyle = accent;
+        ctx.textAlign = align;
+        ctx.fillText(price, contentX, cursorY);
+      }
+
+      // 10. CTA Button
+      if (cta) {
+        const btnFontSize = Math.round(w * 0.032);
+        ctx.font = `800 ${btnFontSize}px "${font}", sans-serif`;
+        const textW = ctx.measureText(cta).width;
+        const btnW = textW + 84;
+        const btnH = Math.round(w * 0.082);
+        const btnX = align === 'center' ? (w - btnW) / 2 : contentX;
+        const btnY = h - pad * 2.8 - btnH;
+
+        ctx.fillStyle = accent;
+        roundRect(ctx, btnX, btnY, btnW, btnH, 18);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(cta, btnX + btnW / 2, btnY + btnH * 0.63);
+      }
+    }
+
+    function applyPreset(type) {
+      if (type === 'sale') {
+        document.getElementById('ratioInput').value = '1:1';
+        document.getElementById('brandInput').value = 'MAKEYOUROWNAD.IN';
+        document.getElementById('headlineInput').value = 'MEGA FESTIVE SALE IS LIVE';
+        document.getElementById('subheadInput').value = 'Flat 50% OFF on top collections. Free express delivery across India.';
+        document.getElementById('ctaInput').value = 'Shop Now →';
+        document.getElementById('priceInput').value = 'Starting ₹499';
+        document.getElementById('badgeInput').value = '50% OFF';
+        document.getElementById('bg1Input').value = '#1e1b4b';
+        document.getElementById('bg2Input').value = '#7e22ce';
+        document.getElementById('accentInput').value = '#facc15';
+        document.getElementById('alignInput').value = 'left';
+      } else if (type === 'event') {
+        document.getElementById('ratioInput').value = '1:1';
+        document.getElementById('brandInput').value = 'LIVE MUSIC & TECH FEST';
+        document.getElementById('headlineInput').value = 'CREATOR SUMMIT 2026';
+        document.getElementById('subheadInput').value = 'Join 5,000+ creators, founders & designers for 2 days of workshops and live performances.';
+        document.getElementById('ctaInput').value = 'Book Passes →';
+        document.getElementById('priceInput').value = 'Early Bird ₹999';
+        document.getElementById('badgeInput').value = 'THIS WEEKEND';
+        document.getElementById('bg1Input').value = '#090d16';
+        document.getElementById('bg2Input').value = '#be123c';
+        document.getElementById('accentInput').value = '#38bdf8';
+        document.getElementById('alignInput').value = 'center';
+      } else if (type === 'story') {
+        document.getElementById('ratioInput').value = '9:16';
+        document.getElementById('brandInput').value = 'NEW ARRIVAL DROP';
+        document.getElementById('headlineInput').value = 'STREETWEAR EDITION 04';
+        document.getElementById('subheadInput').value = 'Heavyweight cotton tees & cargos engineered for everyday comfort.';
+        document.getElementById('ctaInput').value = 'Swipe Up to Order';
+        document.getElementById('priceInput').value = 'Flat ₹799 Only';
+        document.getElementById('badgeInput').value = 'LIMITED STOCK';
+        document.getElementById('bg1Input').value = '#0f172a';
+        document.getElementById('bg2Input').value = '#065f46';
+        document.getElementById('accentInput').value = '#a3e635';
+        document.getElementById('alignInput').value = 'center';
+      } else if (type === 'local') {
+        document.getElementById('ratioInput').value = '16:9';
+        document.getElementById('brandInput').value = 'ARTISAN ROASTERY & CAFE';
+        document.getElementById('headlineInput').value = 'FRESH BREW & WARM CROISSANTS';
+        document.getElementById('subheadInput').value = 'Visit our new outlet today and get a complimentary cold brew on orders above ₹299.';
+        document.getElementById('ctaInput').value = 'Get Directions →';
+        document.getElementById('priceInput').value = 'Buy 1 Get 1 Free';
+        document.getElementById('badgeInput').value = 'GRAND OPENING';
+        document.getElementById('bg1Input').value = '#271406';
+        document.getElementById('bg2Input').value = '#78350f';
+        document.getElementById('accentInput').value = '#fbbf24';
+        document.getElementById('alignInput').value = 'left';
+      }
+      updateCanvasDimensions();
+    }
+
+    function downloadAd() {
+      const link = document.createElement('a');
+      link.download = 'make-your-own-ad.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Initial render once fonts load
+    document.fonts.ready.then(() => {
+      renderAd();
+    });
+    window.onload = renderAd;
+  </script>
+</body>
+</html>
