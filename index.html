@@ -13,6 +13,132 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
+  <!-- FULL-SCREEN AUTHENTICATION GATE (SIGN IN & 3-STEP OTP SIGN UP) -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4 overflow-y-auto">
+    
+    <!-- Simulated SMS / Email OTP Toast Notification -->
+    <div id="otpToastBanner" class="hidden fixed top-5 right-5 z-50 max-w-sm bg-slate-900 border-2 border-indigo-500 rounded-2xl p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Instant OTP Verification</span>
+          <p id="otpToastDestination" class="text-xs text-slate-300 mt-1">Sent to your Email / Phone</p>
+          <p class="text-sm font-bold text-white mt-1">Your OTP Code: <span id="otpToastCode" class="text-lg font-black text-amber-400 tracking-widest">123456</span></p>
+        </div>
+        <button onclick="document.getElementById('otpToastBanner').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">&times;</button>
+      </div>
+    </div>
+
+    <!-- Auth Card -->
+    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-7 shadow-2xl space-y-6">
+      
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-xl shadow-lg">
+          AD
+        </div>
+        <h1 class="font-extrabold text-2xl tracking-tight text-white">Make Your Own AD</h1>
+        <p class="text-xs text-slate-400">Sign in or verify with OTP to access your AI Ad Studio</p>
+      </div>
+
+      <!-- Mode Switch Tabs: Sign In vs Create Account (Sign Up) -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1.5 rounded-2xl text-xs font-bold">
+        <button id="authTabSignIn" onclick="switchAuthMode('signin')" class="py-2.5 rounded-xl bg-indigo-600 text-white transition">Sign In</button>
+        <button id="authTabSignUp" onclick="switchAuthMode('signup')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition">Create Account (OTP)</button>
+      </div>
+
+      <!-- Alert / Status Box -->
+      <div id="authAlertBox" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center"></div>
+
+      <!-- VIEW 1: SIGN IN (Email / Phone + Password) -->
+      <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Gmail / Email or Phone Number</label>
+          <input id="signInIdentifier" type="text" required placeholder="e.g. yourname@gmail.com or 9876543210" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Password</label>
+            <button type="button" onclick="switchAuthMode('signup')" class="text-[11px] text-indigo-400 hover:underline">Forgot / Reset with OTP?</button>
+          </div>
+          <input id="signInPassword" type="password" required placeholder="Enter your password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25 transition">
+          Sign In to Studio →
+        </button>
+        <p class="text-xs text-center text-slate-400">
+          New user? <button type="button" onclick="switchAuthMode('signup')" class="text-indigo-400 font-bold hover:underline">Sign up with OTP</button>
+        </p>
+      </form>
+
+      <!-- VIEW 2: SIGN UP FLOW (Step 1: Email/Phone -> Step 2: Enter OTP -> Step 3: Create Password) -->
+      <div id="signUpFlowContainer" class="hidden space-y-4">
+        
+        <!-- Step Progress Indicator -->
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 px-1">
+          <span id="stepPill1" class="text-indigo-400">1. Email / Phone</span>
+          <span>→</span>
+          <span id="stepPill2">2. Verify OTP</span>
+          <span>→</span>
+          <span id="stepPill3">3. Create Password</span>
+        </div>
+
+        <!-- STEP 1: Enter Gmail/Email or Mobile Number -->
+        <form id="signUpStep1Form" onsubmit="handleSendOtp(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Full Name (Optional)</label>
+            <input id="signUpName" type="text" placeholder="e.g. Hariharan" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Gmail / Email or Phone Number</label>
+            <input id="signUpIdentifier" type="text" required placeholder="e.g. name@gmail.com or +91 9876543210" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+            Send 6-Digit OTP →
+          </button>
+        </form>
+
+        <!-- STEP 2: Verify 6-Digit OTP -->
+        <form id="signUpStep2Form" onsubmit="handleVerifyOtp(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 text-xs text-slate-300">
+            OTP sent to <strong id="otpSentTargetText" class="text-white"></strong>.
+            <button type="button" onclick="resetSignUpSteps()" class="text-indigo-400 hover:underline ml-1">Change</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Enter 6-Digit OTP</label>
+            <input id="signUpOtpInput" type="text" maxlength="6" required placeholder="Enter 6-digit OTP" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-center text-lg font-black tracking-[0.35em] text-amber-400 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <button type="button" onclick="resendOtpCode()" class="text-indigo-400 hover:underline font-semibold">Resend OTP</button>
+            <button type="button" onclick="autoFillDemoOtp()" class="text-emerald-400 hover:underline font-semibold">Auto-Fill OTP</button>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+            Verify OTP & Continue →
+          </button>
+        </form>
+
+        <!-- STEP 3: Create Password Page (Opens once OTP is verified) -->
+        <form id="signUpStep3Form" onsubmit="handleCreatePassword(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300 font-semibold">
+            ✅ OTP Verified for <span id="verifiedTargetText" class="underline"></span>! Set your password below.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Create Password</label>
+            <input id="newPasswordInput" type="password" minlength="4" required placeholder="Create a strong password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm Password</label>
+            <input id="confirmPasswordInput" type="password" minlength="4" required placeholder="Re-enter your password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+            Save Password & Proceed to Sign In →
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+
   <!-- Top Navbar -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-3">
@@ -32,6 +158,13 @@
     <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
       <button id="modePosterBtn" onclick="setAdMode('poster')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Poster AD</button>
       <button id="modeVideoBtn" onclick="setAdMode('video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Video AD (Animated)</button>
+    </div>
+
+    <!-- Logged-In User Pill & Logout -->
+    <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="loggedInUserDisplay" class="text-xs font-semibold text-slate-200 truncate max-w-[140px]">User</span>
+      <button onclick="logoutUser()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 ml-1">Logout</button>
     </div>
 
     <!-- Export & One-Click Submit Actions -->
@@ -751,6 +884,215 @@
       statusEl.textContent = '🚀 Ad auto-published, file saved & AI caption copied!';
     }
 
+    // ================= AUTHENTICATION, OTP & PASSWORD CREATION ENGINE =================
+    let generatedOtpCode = '';
+    let pendingUserIdentifier = '';
+    let pendingUserName = '';
+
+    function getRegisteredUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('myoad_users') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRegisteredUsers(users) {
+      localStorage.setItem('myoad_users', JSON.stringify(users));
+    }
+
+    function normalizeIdentifier(raw) {
+      const val = raw.trim().toLowerCase();
+      // If phone number, strip spaces and +91 prefix for consistent matching
+      if (/^[+0-9\s-]{10,15}$/.test(val)) {
+        return val.replace(/\D/g, '').slice(-10);
+      }
+      return val;
+    }
+
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('authAlertBox');
+      box.classList.remove('hidden');
+      if (type === 'success') {
+        box.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+      } else if (type === 'info') {
+        box.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center bg-indigo-500/20 border border-indigo-500/40 text-indigo-300';
+      } else {
+        box.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center bg-rose-500/20 border border-rose-500/40 text-rose-300';
+      }
+      box.textContent = msg;
+    }
+
+    function hideAuthAlert() {
+      document.getElementById('authAlertBox').classList.add('hidden');
+    }
+
+    function switchAuthMode(mode) {
+      hideAuthAlert();
+      const signInForm = document.getElementById('signInForm');
+      const signUpFlow = document.getElementById('signUpFlowContainer');
+      const tabIn = document.getElementById('authTabSignIn');
+      const tabUp = document.getElementById('authTabSignUp');
+
+      if (mode === 'signin') {
+        signInForm.classList.remove('hidden');
+        signUpFlow.classList.add('hidden');
+        tabIn.className = 'py-2.5 rounded-xl bg-indigo-600 text-white transition';
+        tabUp.className = 'py-2.5 rounded-xl text-slate-300 hover:text-white transition';
+      } else {
+        signInForm.classList.add('hidden');
+        signUpFlow.classList.remove('hidden');
+        tabUp.className = 'py-2.5 rounded-xl bg-indigo-600 text-white transition';
+        tabIn.className = 'py-2.5 rounded-xl text-slate-300 hover:text-white transition';
+        resetSignUpSteps();
+      }
+    }
+
+    function resetSignUpSteps() {
+      hideAuthAlert();
+      document.getElementById('signUpStep1Form').classList.remove('hidden');
+      document.getElementById('signUpStep2Form').classList.add('hidden');
+      document.getElementById('signUpStep3Form').classList.add('hidden');
+      document.getElementById('stepPill1').className = 'text-indigo-400';
+      document.getElementById('stepPill2').className = 'text-slate-400';
+      document.getElementById('stepPill3').className = 'text-slate-400';
+    }
+
+    function handleSendOtp(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('signUpIdentifier').value.trim();
+      const nameVal = document.getElementById('signUpName').value.trim();
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawId);
+      const isPhone = /^[+0-9\s-]{10,15}$/.test(rawId);
+
+      if (!isEmail && !isPhone) {
+        showAuthAlert('Please enter a valid Gmail/email address or 10-digit phone number.');
+        return;
+      }
+
+      pendingUserIdentifier = normalizeIdentifier(rawId);
+      pendingUserName = nameVal || rawId.split('@')[0];
+      generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+      // Move to Step 2 (OTP Verification)
+      document.getElementById('signUpStep1Form').classList.add('hidden');
+      document.getElementById('signUpStep2Form').classList.remove('hidden');
+      document.getElementById('stepPill1').className = 'text-emerald-400';
+      document.getElementById('stepPill2').className = 'text-indigo-400';
+      document.getElementById('otpSentTargetText').textContent = rawId;
+      document.getElementById('signUpOtpInput').value = '';
+
+      // Show Instant OTP Notification Toast so user can copy/enter the OTP right away
+      document.getElementById('otpToastDestination').textContent = isEmail
+        ? `Email OTP sent to ${rawId}`
+        : `SMS OTP sent to ${rawId}`;
+      document.getElementById('otpToastCode').textContent = generatedOtpCode;
+      document.getElementById('otpToastBanner').classList.remove('hidden');
+
+      showAuthAlert(`OTP sent to ${rawId}! Enter the 6-digit code (${generatedOtpCode}) to verify.`, 'info');
+    }
+
+    function resendOtpCode() {
+      generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otpToastCode').textContent = generatedOtpCode;
+      document.getElementById('otpToastBanner').classList.remove('hidden');
+      showAuthAlert(`New OTP sent! Your code is ${generatedOtpCode}`, 'info');
+    }
+
+    function autoFillDemoOtp() {
+      document.getElementById('signUpOtpInput').value = generatedOtpCode;
+    }
+
+    function handleVerifyOtp(e) {
+      e.preventDefault();
+      const entered = document.getElementById('signUpOtpInput').value.trim();
+      if (entered !== generatedOtpCode) {
+        showAuthAlert('Invalid OTP code. Please check the 6-digit OTP shown in the top-right notification.');
+        return;
+      }
+
+      // OTP Verified -> Open Step 3: Create Password Page
+      hideAuthAlert();
+      document.getElementById('otpToastBanner').classList.add('hidden');
+      document.getElementById('signUpStep2Form').classList.add('hidden');
+      document.getElementById('signUpStep3Form').classList.remove('hidden');
+      document.getElementById('stepPill2').className = 'text-emerald-400';
+      document.getElementById('stepPill3').className = 'text-indigo-400';
+      document.getElementById('verifiedTargetText').textContent = pendingUserIdentifier;
+    }
+
+    function handleCreatePassword(e) {
+      e.preventDefault();
+      const pass1 = document.getElementById('newPasswordInput').value;
+      const pass2 = document.getElementById('confirmPasswordInput').value;
+
+      if (pass1 !== pass2) {
+        showAuthAlert('Passwords do not match. Please re-enter.');
+        return;
+      }
+
+      // Save user account with password
+      const users = getRegisteredUsers();
+      users[pendingUserIdentifier] = {
+        identifier: pendingUserIdentifier,
+        name: pendingUserName,
+        password: pass1,
+        createdAt: new Date().toISOString()
+      };
+      saveRegisteredUsers(users);
+
+      // Switch to Sign In screen with identifier pre-filled so user can sign in with Email/Phone + Password
+      switchAuthMode('signin');
+      document.getElementById('signInIdentifier').value = pendingUserIdentifier;
+      document.getElementById('signInPassword').value = '';
+      showAuthAlert('🎉 Password created! Please sign in with your Gmail / Phone number and password.', 'success');
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('signInIdentifier').value.trim();
+      const pass = document.getElementById('signInPassword').value;
+      const normId = normalizeIdentifier(rawId);
+      const users = getRegisteredUsers();
+
+      if (!users[normId]) {
+        showAuthAlert('No account found for this Email/Phone. Please click "Create Account (OTP)" first.');
+        return;
+      }
+
+      if (users[normId].password !== pass) {
+        showAuthAlert('Incorrect password. Please try again or reset via OTP.');
+        return;
+      }
+
+      // Successful Sign In
+      localStorage.setItem('myoad_session_user', JSON.stringify(users[normId]));
+      unlockStudioForUser(users[normId]);
+    }
+
+    function unlockStudioForUser(userObj) {
+      document.getElementById('authGateOverlay').classList.add('hidden');
+      document.getElementById('otpToastBanner').classList.add('hidden');
+      document.getElementById('loggedInUserDisplay').textContent = userObj.name || userObj.identifier;
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('myoad_session_user');
+      document.getElementById('signInPassword').value = '';
+      document.getElementById('authGateOverlay').classList.remove('hidden');
+      switchAuthMode('signin');
+    }
+
+    function checkExistingSession() {
+      try {
+        const session = JSON.parse(localStorage.getItem('myoad_session_user') || 'null');
+        if (session && session.identifier) {
+          unlockStudioForUser(session);
+        }
+      } catch (e) {}
+    }
+
+    checkExistingSession();
     document.fonts.ready.then(() => renderAd(0));
     window.onload = () => renderAd(0);
   </script>
