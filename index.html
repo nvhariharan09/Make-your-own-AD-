@@ -49,18 +49,36 @@
       <!-- Alert / Status Box -->
       <div id="authAlertBox" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center"></div>
 
-      <!-- VIEW 1: SIGN IN (Email / Phone + Password) -->
-      <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-4">
+      <!-- VIEW 1: SIGN IN (Email / Phone + Password with Persistent Account Storage) -->
+      <form id="signInForm" onsubmit="handleSignIn(event)" autocomplete="on" class="space-y-4">
+        <!-- Saved Accounts Quick-Fill Bar (Automatically appears when accounts are saved) -->
+        <div id="savedAccountsContainer" class="hidden p-2.5 rounded-xl bg-slate-800/80 border border-indigo-500/30 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">💾 Saved Gmail / Phone Accounts</span>
+            <span class="text-[10px] text-slate-400">Tap to auto-fill</span>
+          </div>
+          <div id="savedAccountsPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Gmail / Email or Phone Number</label>
-          <input id="signInIdentifier" type="text" required placeholder="e.g. yourname@gmail.com or 9876543210" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          <input id="signInIdentifier" name="username" autocomplete="username" type="text" required placeholder="e.g. yourname@gmail.com or 9876543210" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Password</label>
             <button type="button" onclick="switchAuthMode('signup')" class="text-[11px] text-indigo-400 hover:underline">Forgot / Reset with OTP?</button>
           </div>
-          <input id="signInPassword" type="password" required placeholder="Enter your password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          <div class="relative">
+            <input id="signInPassword" name="password" autocomplete="current-password" type="password" required placeholder="Enter your password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500 pr-14" />
+            <button type="button" onclick="togglePasswordVisibility('signInPassword', this)" class="absolute right-3 top-2.5 text-xs font-bold text-slate-400 hover:text-white">Show</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-300">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="rememberAccountCheck" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+            <span>Save Gmail & Password on this device</span>
+          </label>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25 transition">
           Sign In to Studio →
@@ -747,7 +765,8 @@
                   <thead class="bg-slate-900/90 text-[10px] font-bold uppercase text-slate-400 sticky top-0">
                     <tr>
                       <th class="py-2.5 px-3">User / Name</th>
-                      <th class="py-2.5 px-3">Gmail / Phone</th>
+                      <th class="py-2.5 px-3">Saved Gmail / Phone</th>
+                      <th class="py-2.5 px-3">Saved Password</th>
                       <th class="py-2.5 px-3">Sign-Ins</th>
                       <th class="py-2.5 px-3">Last Sign-In</th>
                     </tr>
@@ -755,6 +774,19 @@
                   <tbody id="adminUsersTableBody" class="divide-y divide-slate-800 bg-slate-900/40">
                   </tbody>
                 </table>
+              </div>
+
+              <!-- Cloud Storage & Backup Sync for User Accounts -->
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/30 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase text-indigo-300">☁️ Cloud Database & Storage Sync (LocalStorage + IndexedDB)</span>
+                  <span id="storageEngineBadge" class="text-[10px] font-bold text-emerald-400">Dual-Storage Active ✓</span>
+                </div>
+                <p class="text-[10px] text-slate-400">All user Gmail accounts & passwords are automatically saved in persistent browser storage (LocalStorage + IndexedDB). Optional: paste a Google Sheets / Webhook URL below to also save every new account to your cloud sheet:</p>
+                <div class="flex gap-1.5">
+                  <input id="adminUserStorageWebhook" type="url" placeholder="Optional Cloud Storage Webhook URL (Google Sheets / Make)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
+                  <button type="button" onclick="downloadUsersJsonBackup()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-indigo-300 shrink-0">💾 Backup JSON</button>
+                </div>
               </div>
             </div>
 
@@ -1375,6 +1407,58 @@
     let pendingUserIdentifier = '';
     let pendingUserName = '';
 
+    // Persistent Dual-Storage Engine: LocalStorage + IndexedDB + Browser Credential Manager
+    function initIndexedDbStorage() {
+      if (!window.indexedDB) return;
+      const req = indexedDB.open('MakeYourOwnAdStorageDB', 1);
+      req.onupgradeneeded = function(evt) {
+        const db = evt.target.result;
+        if (!db.objectStoreNames.contains('accounts')) {
+          db.createObjectStore('accounts', { keyPath: 'identifier' });
+        }
+      };
+      req.onsuccess = function(evt) {
+        const db = evt.target.result;
+        try {
+          const tx = db.transaction('accounts', 'readonly');
+          const store = tx.objectStore('accounts');
+          const allReq = store.getAll();
+          allReq.onsuccess = function() {
+            const dbUsers = allReq.result || [];
+            if (dbUsers.length > 0) {
+              const localUsers = getRegisteredUsers();
+              let merged = false;
+              dbUsers.forEach(u => {
+                if (u && u.identifier && !localUsers[u.identifier]) {
+                  localUsers[u.identifier] = u;
+                  merged = true;
+                }
+              });
+              if (merged) {
+                localStorage.setItem('myoad_users', JSON.stringify(localUsers));
+                renderSavedAccountsPills();
+              }
+            }
+          };
+        } catch (e) {}
+      };
+    }
+
+    function syncUsersToIndexedDb(usersMap) {
+      if (!window.indexedDB) return;
+      const req = indexedDB.open('MakeYourOwnAdStorageDB', 1);
+      req.onsuccess = function(evt) {
+        const db = evt.target.result;
+        try {
+          const tx = db.transaction('accounts', 'readwrite');
+          const store = tx.objectStore('accounts');
+          Object.values(usersMap).forEach(u => {
+            if (u && u.identifier) store.put(u);
+          });
+        } catch (e) {}
+      };
+    }
+
     function getRegisteredUsers() {
       try {
         return JSON.parse(localStorage.getItem('myoad_users') || '{}');
@@ -1385,6 +1469,68 @@
 
     function saveRegisteredUsers(users) {
       localStorage.setItem('myoad_users', JSON.stringify(users));
+      syncUsersToIndexedDb(users);
+      renderSavedAccountsPills();
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function renderSavedAccountsPills() {
+      const container = document.getElementById('savedAccountsContainer');
+      const pillsEl = document.getElementById('savedAccountsPills');
+      if (!container || !pillsEl) return;
+
+      const users = Object.values(getRegisteredUsers()).filter(u => u && u.identifier && !u.isAdmin);
+      if (users.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      pillsEl.innerHTML = users.map(u => `
+        <button type="button" onclick="fillSavedAccount('${u.identifier.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/50 text-[11px] font-semibold text-slate-200 flex items-center gap-1.5 transition">
+          <span>👤</span>
+          <span class="truncate max-w-[160px]">${u.identifier}</span>
+        </button>
+      `).join('');
+    }
+
+    function fillSavedAccount(identifier) {
+      const users = getRegisteredUsers();
+      const user = users[identifier];
+      if (!user) return;
+      document.getElementById('signInIdentifier').value = user.identifier;
+      document.getElementById('signInPassword').value = user.password || '';
+      showAuthAlert(`Loaded saved account & password for ${user.identifier}`, 'info');
+    }
+
+    function syncAccountToCloudWebhook(userObj, eventType = 'account_saved') {
+      const cfg = getAdminConfig();
+      const hook = cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value?.trim();
+      if (!hook) return;
+      fetch(hook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: eventType,
+          identifier: userObj.identifier,
+          name: userObj.name,
+          password: userObj.password,
+          signInCount: userObj.signInCount || 0,
+          lastSignIn: userObj.lastSignIn || '',
+          timestamp: new Date().toISOString()
+        })
+      }).catch(() => {});
     }
 
     function normalizeIdentifier(raw) {
@@ -1530,11 +1676,29 @@
       };
       saveRegisteredUsers(users);
 
-      // Switch to Sign In screen with identifier pre-filled so user can sign in with Email/Phone + Password
+      // Save as last remembered account & trigger browser password manager storage
+      localStorage.setItem('myoad_remembered_login', JSON.stringify({
+        identifier: pendingUserIdentifier,
+        password: pass1
+      }));
+      syncAccountToCloudWebhook(users[pendingUserIdentifier], 'password_created');
+
+      if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+        try {
+          const cred = new PasswordCredential({
+            id: pendingUserIdentifier,
+            name: pendingUserName || pendingUserIdentifier,
+            password: pass1
+          });
+          navigator.credentials.store(cred).catch(() => {});
+        } catch (err) {}
+      }
+
+      // Switch to Sign In screen with both Gmail/Phone and Password pre-filled from storage
       switchAuthMode('signin');
       document.getElementById('signInIdentifier').value = pendingUserIdentifier;
-      document.getElementById('signInPassword').value = '';
-      showAuthAlert('🎉 Password created! Please sign in with your Gmail / Phone number and password.', 'success');
+      document.getElementById('signInPassword').value = pass1;
+      showAuthAlert('🎉 Gmail account & password saved to storage! Click "Sign In to Studio" below.', 'success');
     }
 
     const ADMIN_EMAIL = 'nvhariharan09@gmail.com';
@@ -1590,6 +1754,16 @@
       saveRegisteredUsers(users);
       const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
       localStorage.setItem('myoad_total_signins', String(totalSignIns));
+
+      // Save remembered Gmail & Password if checkbox is checked
+      const rememberCheck = document.getElementById('rememberAccountCheck');
+      if (!rememberCheck || rememberCheck.checked) {
+        localStorage.setItem('myoad_remembered_login', JSON.stringify({
+          identifier: normId,
+          password: pass
+        }));
+      }
+      syncAccountToCloudWebhook(users[normId], 'user_signed_in');
 
       localStorage.setItem('myoad_session_user', JSON.stringify(users[normId]));
       unlockStudioForUser(users[normId]);
@@ -1888,14 +2062,15 @@
 
       const tbody = document.getElementById('adminUsersTableBody');
       if (userList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-500">No users registered yet. Users who verify via OTP & sign in will appear here.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">No users registered yet. Users who verify via OTP & sign in will appear here.</td></tr>';
         return;
       }
 
       tbody.innerHTML = userList.map(u => `
         <tr class="hover:bg-slate-800/60">
           <td class="py-2.5 px-3 font-bold text-white">${u.name || 'User'}</td>
-          <td class="py-2.5 px-3 text-indigo-300">${u.identifier}</td>
+          <td class="py-2.5 px-3 text-indigo-300 font-semibold">${u.identifier}</td>
+          <td class="py-2.5 px-3 text-amber-300 font-mono text-[11px]">${u.password || '—'}</td>
           <td class="py-2.5 px-3 font-extrabold text-emerald-400">${u.signInCount || 0}</td>
           <td class="py-2.5 px-3 text-slate-400 text-[11px]">${u.lastSignIn || 'Verified OTP'}</td>
         </tr>
@@ -1945,9 +2120,9 @@
 
     function exportUsersCsv() {
       const users = Object.values(getRegisteredUsers());
-      let csv = 'Name,Email_Or_Phone,Sign_In_Count,Last_Sign_In,Created_At\n';
+      let csv = 'Name,Saved_Gmail_Or_Phone,Saved_Password,Sign_In_Count,Last_Sign_In,Created_At\n';
       users.forEach(u => {
-        csv += `"${(u.name || '').replace(/"/g, '""')}","${u.identifier}",${u.signInCount || 0},"${u.lastSignIn || ''}","${u.createdAt || ''}"\n`;
+        csv += `"${(u.name || '').replace(/"/g, '""')}","${u.identifier}","${(u.password || '').replace(/"/g, '""')}",${u.signInCount || 0},"${u.lastSignIn || ''}","${u.createdAt || ''}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
@@ -1957,6 +2132,25 @@
       a.click();
     }
 
+    function downloadUsersJsonBackup() {
+      const users = getRegisteredUsers();
+      const blob = new Blob([JSON.stringify(users, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'make-your-own-ad-saved-accounts.json';
+      a.click();
+    }
+
+    initIndexedDbStorage();
+    renderSavedAccountsPills();
+    try {
+      const remembered = JSON.parse(localStorage.getItem('myoad_remembered_login') || 'null');
+      if (remembered && remembered.identifier) {
+        document.getElementById('signInIdentifier').value = remembered.identifier;
+        document.getElementById('signInPassword').value = remembered.password || '';
+      }
+    } catch (e) {}
     applyAdminConfigToHeader();
     checkExistingSession();
     document.fonts.ready.then(() => renderAd(0));
