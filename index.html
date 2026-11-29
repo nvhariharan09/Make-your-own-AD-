@@ -362,7 +362,24 @@
   <main id="playgroundStudio" class="flex-1 grid grid-cols-1 lg:grid-cols-12">
     
     <!-- Left Sidebar Controls: Prompt-Driven Requirement Builder -->
-    <aside class="lg:col-span-5 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/50 p-4 sm:p-5 lg:overflow-y-auto space-y-5 lg:max-h-[calc(100vh-64px)]">
+    <aside class="lg:col-span-5 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/50 p-3 sm:p-5 lg:overflow-y-auto space-y-3.5 lg:max-h-[calc(100vh-64px)]">
+
+      <!-- STICKY LIVE TEMPLATE PREVIEW DOCK (MOBILE & TABLET: KEEPS TEMPLATE RIGHT NEXT TO EDITING CONTROLS!) -->
+      <div id="mobileStickyPreviewDock" class="lg:hidden sticky top-1 z-30 bg-slate-950/95 backdrop-blur-md border-2 border-indigo-500/50 rounded-2xl p-2.5 shadow-2xl">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Live Template Preview (Updates as you edit)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleMobilePreviewSize()" id="mobilePreviewSizeBtn" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300 border border-slate-700">Expand ⤢</button>
+            <button type="button" onclick="document.getElementById('adCanvas').scrollIntoView({behavior:'smooth', block:'center'})" class="px-2 py-0.5 rounded bg-indigo-600 text-[10px] font-bold text-white">Full View ↓</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-center bg-slate-900/90 rounded-xl p-1.5 border border-slate-800">
+          <canvas id="adCanvasMini" width="1080" height="1080" class="rounded-lg shadow-md transition-all duration-200" style="max-height: 175px; width: auto;"></canvas>
+        </div>
+      </div>
       
       <!-- Simplified 2-Mode Switch: Ask Requirements Prompt vs AI Video Studio -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-800/90 p-1 rounded-xl text-xs font-extrabold border border-slate-700">
@@ -564,63 +581,27 @@
           </div>
         </div>
 
-        <!-- Synthesize Image Upload Shortcut inside AI Playground -->
-        <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-white">Optional: Add Product / Service Photo</p>
-            <p class="text-[10px] text-slate-400">AI blends your photo into the generated template</p>
-          </div>
-          <label class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer shrink-0 transition">
-            📷 Upload Image
+        <!-- Compact Photo Upload + Action Buttons (Directly above Template Canvas!) -->
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/70 border border-slate-700/80">
+          <span class="text-[11px] font-bold text-slate-200">📷 Add Product / Service Photo</span>
+          <label class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer shrink-0 transition">
+            Upload Image
             <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
           </label>
         </div>
 
-        <div class="grid grid-cols-1 gap-2.5">
-          <div class="grid grid-cols-2 gap-2">
-            <button id="aiGenerateBtn" onclick="generateWithGemini(false)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
-              <span>✨</span> Create Template & Post
-            </button>
-            <button id="aiGenerateVideoBtn" onclick="generateAiVideoAdFromPrompt()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-rose-500/25 flex items-center justify-center gap-1.5 transition">
-              <span>🎬</span> Create AI Video AD
-            </button>
-          </div>
-          <button id="aiSubmitAutoBtn" onclick="generateWithGemini(true)" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
-            <span>🚀</span> Create from Prompt & Auto-Post to WhatsApp Group
+        <div class="grid grid-cols-2 gap-2">
+          <button id="aiGenerateBtn" onclick="generateWithGemini(false)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
+            <span>✨</span> Create Template & Post
+          </button>
+          <button id="aiGenerateVideoBtn" onclick="generateAiVideoAdFromPrompt()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-rose-500/25 flex items-center justify-center gap-1.5 transition">
+            <span>🎬</span> Create AI Video AD
           </button>
         </div>
-        <p id="aiStatusText" class="text-xs text-emerald-400 text-center font-medium"></p>
-
-        <!-- GENERATED AD OUTPUT PANEL (SOCIAL MEDIA / EMAIL / PRODUCT DESCRIPTION) -->
-        <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Generated Ad Copy</label>
-              <span id="generatedAdTypeBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Social Media • Professional</span>
-            </div>
-            <button onclick="copyCaption()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">📋 Copy Ad</button>
-          </div>
-          <textarea id="socialCaptionInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199 (Regular ₹399 — Save 50%)! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
-        </div>
-
-        <!-- Optional Manual Fine-Tuning Drawer (Collapsed so user only needs the requirements prompt) -->
-        <details class="text-xs text-slate-400 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">
-          <summary class="cursor-pointer font-semibold text-slate-300">🎨 Fine-Tune Generated Template Text & Colours (Optional)</summary>
-          <div class="mt-2.5 grid grid-cols-3 gap-1.5">
-            <button type="button" onclick="switchTab('copy')" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px]">✏️ Edit Text</button>
-            <button type="button" onclick="switchTab('media')" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px]">🖼️ Photos</button>
-            <button type="button" onclick="switchTab('style')" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px]">🎨 Colours</button>
-          </div>
-        </details>
-
-        <!-- Optional Webhook / Auto-Broadcast Endpoint (Collapsed by default) -->
-        <details class="text-xs text-slate-400 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">
-          <summary class="cursor-pointer font-semibold text-slate-300">⚡ Background Webhook / Cloud Sync (Optional)</summary>
-          <div class="mt-2 space-y-1.5">
-            <p class="text-[11px] text-slate-400">If you have a Make.com, Zapier, or n8n webhook connected to your social accounts, paste it below for silent cloud broadcasting:</p>
-            <input id="webhookUrlInput" type="url" placeholder="https://hook.eu1.make.com/..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200" />
-          </div>
-        </details>
+        <button id="aiSubmitAutoBtn" onclick="generateWithGemini(true)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
+          <span>🚀</span> Create from Prompt & Auto-Post to WhatsApp Group
+        </button>
+        <p id="aiStatusText" class="text-xs text-emerald-400 text-center font-medium hidden"></p>
       </div>
 
       <!-- TAB 1: COPY (Optional manual override) -->
@@ -845,8 +826,8 @@
 
     </aside>
 
-    <!-- Right Live Canvas Preview + Live Auto-Broadcast Status Bar -->
-    <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-center p-6 bg-slate-950 relative">
+    <!-- Right Live Canvas Preview + Live Auto-Broadcast Status Bar (Top-Aligned & Sticky-Ready right next to Editing Controls) -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-start pt-2 px-3 pb-6 sm:p-6 bg-slate-950 relative">
       
       <div id="autoUploadBanner" class="hidden mb-4 w-full max-w-2xl bg-slate-900/95 border border-emerald-500/40 rounded-2xl p-4 shadow-2xl">
         <div class="flex items-center justify-between mb-2">
@@ -896,9 +877,31 @@
         </div>
       </div>
 
-      <p class="text-xs text-slate-400 mt-3 text-center">
-        Just type your requirements on the left and press <strong>🚀 Create from Prompt & Auto-Post</strong>—AI builds the template and posts it!
-      </p>
+      <!-- Quick Fine-Tune Bar & Generated Ad Copy (Placed right below the Template Canvas so the Canvas stays right next to the editing sliders!) -->
+      <div class="mt-3 w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Generated Ad Copy</label>
+            <span id="generatedAdTypeBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Social Media • Professional</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="switchTab('copy'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">✏️ Edit Text</button>
+            <button type="button" onclick="switchTab('media'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">🖼️ Photos</button>
+            <button type="button" onclick="switchTab('style'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">🎨 Colours</button>
+            <button type="button" onclick="copyCaption()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">📋 Copy Ad</button>
+          </div>
+        </div>
+        <textarea id="socialCaptionInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199 (Regular ₹399 — Save 50%)! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
+
+        <!-- Optional Webhook / Auto-Broadcast Endpoint (Collapsed by default) -->
+        <details class="text-xs text-slate-400 bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+          <summary class="cursor-pointer font-semibold text-slate-300 text-[11px]">⚡ Background Webhook / Cloud Sync (Optional)</summary>
+          <div class="mt-2 space-y-1.5">
+            <p class="text-[11px] text-slate-400">If you have a Make.com, Zapier, or n8n webhook connected to your social accounts, paste it below for silent cloud broadcasting:</p>
+            <input id="webhookUrlInput" type="url" placeholder="https://hook.eu1.make.com/..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200" />
+          </div>
+        </details>
+      </div>
 
       <!-- V0 AI AD CREATOR: INTERACTIVE 8-SECOND STORYBOARD & CAMERA MOVEMENT TIMELINE -->
       <div class="mt-5 w-full max-w-2xl bg-slate-900/95 border border-indigo-500/30 rounded-2xl p-4 space-y-3 shadow-xl">
@@ -1755,6 +1758,28 @@
         ctx.drawImage(officialLogoImg, lx + 8, ly + 6, logoW, logoH);
         ctx.restore();
       }
+
+      // Mirror live template onto the Sticky Top Preview Canvas (#adCanvasMini) so mobile users see edits live while scrolling
+      const miniCanvas = document.getElementById('adCanvasMini');
+      if (miniCanvas) {
+        if (miniCanvas.width !== w || miniCanvas.height !== h) {
+          miniCanvas.width = w;
+          miniCanvas.height = h;
+        }
+        const mctx = miniCanvas.getContext('2d');
+        mctx.clearRect(0, 0, w, h);
+        mctx.drawImage(canvas, 0, 0);
+      }
+    }
+
+    let mobilePreviewExpanded = false;
+    function toggleMobilePreviewSize() {
+      const miniCanvas = document.getElementById('adCanvasMini');
+      const btn = document.getElementById('mobilePreviewSizeBtn');
+      if (!miniCanvas || !btn) return;
+      mobilePreviewExpanded = !mobilePreviewExpanded;
+      miniCanvas.style.maxHeight = mobilePreviewExpanded ? '310px' : '175px';
+      btn.textContent = mobilePreviewExpanded ? 'Compact ⤡' : 'Expand ⤢';
     }
 
     async function generateWithGemini(autoPublishAfter = false) {
@@ -1775,7 +1800,7 @@
       }
 
       if (!userPrompt) {
-        statusEl.textContent = 'Please enter your ad requirements in the prompt box first.';
+        statusEl.classList.remove('hidden'); statusEl.textContent = 'Please enter your ad requirements in the prompt box first.';
         return;
       }
 
@@ -1797,7 +1822,7 @@
       }
 
       btn.disabled = true;
-      statusEl.textContent = autoPublishAfter
+      statusEl.classList.remove('hidden'); statusEl.textContent = autoPublishAfter
         ? '✨ Building Template & Auto-Posting to WhatsApp & Social Media...'
         : '✨ Building your template & social post from prompt...';
 
@@ -1845,7 +1870,7 @@
         }
         await submitAndAutoUpload();
       } else {
-        statusEl.textContent = adMode === 'video' ? '✅ AI Video Template & Post created from your prompt!' : '✅ AI Template & Post created from your prompt!';
+        statusEl.classList.remove('hidden'); statusEl.textContent = adMode === 'video' ? '✅ AI Video Template & Post created from your prompt!' : '✅ AI Template & Post created from your prompt!';
       }
     }
 
@@ -2262,7 +2287,7 @@
       }
 
       title.textContent = `✅ Ready to Post in "${primaryGroup.name}" & All 6 Social Networks!`;
-      statusEl.textContent = `🚀 Select "${primaryGroup.name}" in WhatsApp to drop your Ad! (Caption also copied)`;
+      statusEl.classList.remove('hidden'); statusEl.textContent = `🚀 Select "${primaryGroup.name}" in WhatsApp to drop your Ad! (Caption also copied)`;
     }
 
     // ================= AUTHENTICATION, OTP & PASSWORD CREATION ENGINE =================
