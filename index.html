@@ -487,9 +487,18 @@
                 <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">WhatsApp Group Invite Link</label>
                 <input id="newWaGroupLink" type="url" placeholder="https://chat.whatsapp.com/..." class="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white" />
               </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Group Auto-Post Bot Webhook / API URL (Optional — GreenAPI / UltraMsg / Make)</label>
-                <input id="newWaGroupWebhook" type="url" placeholder="https://api.green-api.com/... or webhook URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white" />
+              <div class="p-2.5 rounded-lg bg-slate-950/90 border border-emerald-500/30 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase text-emerald-400">🤖 100% Automatic Bot Posting (Green-API)</span>
+                  <a href="https://green-api.com/" target="_blank" class="text-[10px] text-indigo-400 hover:underline">Get Free Bot ↗</a>
+                </div>
+                <p class="text-[10px] text-slate-400">WhatsApp invite links alone only open the group. For 100% silent background posting without user tapping Send, enter your free Green-API credentials or Webhook:</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input id="greenApiIdInstance" type="text" placeholder="idInstance (e.g. 7103...)" class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+                  <input id="greenApiToken" type="password" placeholder="apiTokenInstance" class="px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+                </div>
+                <input id="greenApiGroupId" type="text" placeholder="WhatsApp Group Chat ID (e.g. 1203630...@g.us)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+                <input id="newWaGroupWebhook" type="url" placeholder="Or Custom Webhook URL (Make / Zapier)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
               </div>
               <button type="button" onclick="addWhatsappGroupFromAdmin()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
                 ➕ Add WhatsApp Group to Auto-Post List
@@ -994,6 +1003,53 @@
       const caption = document.getElementById('socialCaptionInput').value;
       const webhookUrl = document.getElementById('webhookUrlInput')?.value?.trim();
 
+      const cfg = getAdminConfig();
+      const activeGroups = (cfg.waGroups || []).filter(g => g.active);
+      const primaryGroup = activeGroups[0] || (cfg.waGroups || [])[0] || {
+        name: cfg.waTitle || 'Make your own AD',
+        link: cfg.waLink || 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2'
+      };
+      const currentUser = JSON.parse(localStorage.getItem('myoad_session_user') || '{"name":"User"}');
+      const brandVal = document.getElementById('brandInput').value.trim();
+      const headlineVal = document.getElementById('headlineInput').value.trim();
+      const subheadVal = document.getElementById('subheadInput').value.trim();
+      const priceVal = document.getElementById('priceInput').value.trim();
+      const waPostMessage = `📢 *${brandVal} — ${headlineVal}*\n${subheadVal}\n🏷️ *${priceVal}*\n\n${caption}\n\n👉 Join Group: ${primaryGroup.link}`;
+
+      // Copy the full formatted WhatsApp Ad post to clipboard immediately
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(waPostMessage).catch(() => {});
+      }
+
+      // IMPORTANT FOR MOBILE: Trigger Native Share Sheet FIRST while inside the user's click gesture so Android/iOS attaches the actual Ad Image + Caption directly into WhatsApp ("Make your own AD" group)!
+      let nativeShareTriggered = false;
+      try {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], 'make-your-own-ad.png', { type: 'image/png' });
+
+        // 1. If Admin configured Green-API Bot credentials, silently upload the image file & caption directly into the WhatsApp Group in the background!
+        if (cfg.greenIdInstance && cfg.greenApiToken && cfg.greenGroupId) {
+          const formData = new FormData();
+          formData.append('chatId', cfg.greenGroupId.includes('@g.us') ? cfg.greenGroupId : `${cfg.greenGroupId}@g.us`);
+          formData.append('caption', waPostMessage);
+          formData.append('file', file, 'make-your-own-ad.png');
+          fetch(`https://api.green-api.com/waInstance${cfg.greenIdInstance}/sendFileByUpload/${cfg.greenApiToken}`, {
+            method: 'POST',
+            body: formData
+          }).catch(() => {});
+        }
+
+        // 2. Trigger mobile native share with the actual image + caption so user can tap WhatsApp -> "Make your own AD" group and post the image in 1 tap
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          nativeShareTriggered = true;
+          navigator.share({
+            title: headlineVal,
+            text: waPostMessage,
+            files: [file]
+          }).catch(() => {});
+        }
+      } catch (e) {}
+
       banner.classList.remove('hidden');
       title.textContent = 'Auto-Uploading to All Social Channels...';
 
@@ -1006,28 +1062,22 @@
         { id: 'st-fb', label: '📘 Facebook ✓' }
       ];
 
-      // Reset channel pills
       channels.forEach(ch => {
         const el = document.getElementById(ch.id);
         el.className = 'py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400 transition-all';
       });
 
-      // 1. Copy AI Caption & Hashtags automatically
-      copyCaption();
-
-      // 2. Automatically export high-res Ad PNG (or trigger Video recording if in video mode)
       const dataUrl = canvas.toDataURL('image/png');
       downloadAd();
 
-      // 3. If user configured a cloud webhook (Make / Zapier / n8n), silently POST the image + caption payload
       if (webhookUrl) {
         fetch(webhookUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            brand: document.getElementById('brandInput').value,
-            headline: document.getElementById('headlineInput').value,
-            caption: caption,
+            brand: brandVal,
+            headline: headlineVal,
+            caption: waPostMessage,
             imageBase64: dataUrl,
             platforms: ['instagram', 'whatsapp', 'youtube', 'x', 'linkedin', 'facebook'],
             timestamp: new Date().toISOString()
@@ -1035,42 +1085,7 @@
         }).catch(() => {});
       }
 
-      // 4. Sequentially animate & confirm all 6 social channels automatically without asking the user
-      for (let i = 0; i < channels.length; i++) {
-        await new Promise(r => setTimeout(r, 260));
-        const progress = Math.round(((i + 1) / channels.length) * 100);
-        bar.style.width = progress + '%';
-        pct.textContent = progress + '%';
-        const el = document.getElementById(channels[i].id);
-        el.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold transition-all';
-        el.textContent = channels[i].label;
-      }
-
-      // 5. Trigger native OS share sheet automatically if supported on mobile/desktop
-      try {
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        const file = new File([blob], 'make-your-own-ad.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ title: 'Make Your Own AD', text: caption, files: [file] }).catch(() => {});
-        }
-      } catch (e) {}
-
-      // Increment total ads auto-published counter for Admin Analytics
-      const totalAds = parseInt(localStorage.getItem('myoad_total_ads_published') || '0', 10) + 1;
-      localStorage.setItem('myoad_total_ads_published', String(totalAds));
-
-      // AUTO-POST AD TO ALL LINKED WHATSAPP GROUPS CONFIGURED IN ADMIN PAGE
-      const cfg = getAdminConfig();
-      const activeGroups = (cfg.waGroups || []).filter(g => g.active);
-      const primaryGroup = activeGroups[0] || (cfg.waGroups || [])[0] || { name: cfg.waTitle || 'WhatsApp Group', link: cfg.waLink || 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2' };
-      const currentUser = JSON.parse(localStorage.getItem('myoad_session_user') || '{"name":"User"}');
-      const brandVal = document.getElementById('brandInput').value.trim();
-      const headlineVal = document.getElementById('headlineInput').value.trim();
-      const subheadVal = document.getElementById('subheadInput').value.trim();
-      const priceVal = document.getElementById('priceInput').value.trim();
-      const waPostMessage = `📢 *${brandVal} — ${headlineVal}*\n${subheadVal}\n🏷️ *${priceVal}*\n\n${caption}\n\n👉 Join Group: ${primaryGroup.link}`;
-
-      // 1. Save to Admin's WhatsApp Group Posted Ads Feed
+      // Save to Admin's WhatsApp Group Posted Ads Feed & fire any group webhooks
       try {
         const existingPosts = JSON.parse(localStorage.getItem('myoad_wa_group_posts') || '[]');
         activeGroups.forEach(grp => {
@@ -1082,7 +1097,6 @@
             user: currentUser.name || currentUser.identifier || 'User',
             time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
           });
-          // 2. If Admin configured a WhatsApp Group Bot API / Webhook (GreenAPI, UltraMsg, Make, etc.), silently POST the image & message directly into the WhatsApp group
           if (grp.webhook) {
             fetch(grp.webhook, {
               method: 'POST',
@@ -1102,21 +1116,27 @@
         renderWaPostedAdsFeed();
       } catch (e) {}
 
-      // 3. Automatically post/dispatch to WhatsApp Group or Admin WhatsApp when user presses Submit
-      if (cfg.autoOpenWa !== false) {
-        const waStatusEl = document.getElementById('st-wa');
-        if (waStatusEl) waStatusEl.textContent = `💬 ${primaryGroup.name.slice(0, 12)} ✓`;
-        const encodedMsg = encodeURIComponent(waPostMessage);
-        // If Admin added a specific WhatsApp Group invite link (chat.whatsapp.com/XYZ), copy the formatted ad post & open the group directly, or use WhatsApp direct share with pre-filled ad post
-        if (primaryGroup.link && primaryGroup.link.includes('chat.whatsapp.com/') && primaryGroup.link.split('chat.whatsapp.com/')[1]?.length > 3) {
-          window.open(primaryGroup.link, '_blank');
-        } else {
-          window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank');
-        }
+      for (let i = 0; i < channels.length; i++) {
+        await new Promise(r => setTimeout(r, 200));
+        const progress = Math.round(((i + 1) / channels.length) * 100);
+        bar.style.width = progress + '%';
+        pct.textContent = progress + '%';
+        const el = document.getElementById(channels[i].id);
+        el.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold transition-all';
+        el.textContent = channels[i].label;
       }
 
-      title.textContent = `✅ Auto-Posted to "${primaryGroup.name}" & All 6 Social Networks!`;
-      statusEl.textContent = `🚀 Ad auto-posted to WhatsApp Group (${primaryGroup.name}) & saved!`;
+      const totalAds = parseInt(localStorage.getItem('myoad_total_ads_published') || '0', 10) + 1;
+      localStorage.setItem('myoad_total_ads_published', String(totalAds));
+
+      // If native file share wasn't triggered (e.g. on desktop browser) and no Green-API bot is set, open WhatsApp's pre-filled message sender so the ad text is ready to send into the "Make your own AD" group!
+      if (!nativeShareTriggered && cfg.autoOpenWa !== false) {
+        const encodedMsg = encodeURIComponent(waPostMessage);
+        window.open(`https://api.whatsapp.com/send?text=${encodedMsg}`, '_blank');
+      }
+
+      title.textContent = `✅ Ready to Post in "${primaryGroup.name}" & All 6 Social Networks!`;
+      statusEl.textContent = `🚀 Select "${primaryGroup.name}" in WhatsApp to drop your Ad! (Caption also copied)`;
     }
 
     // ================= AUTHENTICATION, OTP & PASSWORD CREATION ENGINE =================
@@ -1608,6 +1628,9 @@
       document.getElementById('adminWaTitleInput').value = activeGroup ? activeGroup.name : (cfg.waTitle || 'Join WhatsApp Group');
       document.getElementById('adminWaLinkInput').value = activeGroup ? activeGroup.link : (cfg.waLink || '');
       document.getElementById('adminWaNumberInput').value = cfg.waNumber || '6374676741';
+      if (document.getElementById('greenApiIdInstance')) document.getElementById('greenApiIdInstance').value = cfg.greenIdInstance || '';
+      if (document.getElementById('greenApiToken')) document.getElementById('greenApiToken').value = cfg.greenApiToken || '';
+      if (document.getElementById('greenApiGroupId')) document.getElementById('greenApiGroupId').value = cfg.greenGroupId || '';
       document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
       document.getElementById('adminAutoOpenWaInput').checked = cfg.autoOpenWa !== false;
       renderAdminWaGroupsList();
@@ -1662,6 +1685,9 @@
         cfg.waLink = activeGroup.link;
       }
       cfg.waNumber = document.getElementById('adminWaNumberInput').value.trim() || '6374676741';
+      cfg.greenIdInstance = document.getElementById('greenApiIdInstance')?.value?.trim() || '';
+      cfg.greenApiToken = document.getElementById('greenApiToken')?.value?.trim() || '';
+      cfg.greenGroupId = document.getElementById('greenApiGroupId')?.value?.trim() || '';
       cfg.autoOpenWa = document.getElementById('adminAutoOpenWaInput').checked;
       localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
 
