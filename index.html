@@ -71,6 +71,50 @@
     body.light-mode .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
       border-color: #e2e8f0 !important;
     }
+
+    /* ================= PHONE MODE vs DESKTOP MODE LAYOUT OVERRIDES ================= */
+    body.phone-view-mode {
+      background-color: #020617 !important;
+    }
+    body.phone-view-mode header,
+    body.phone-view-mode #heroSection,
+    body.phone-view-mode #processSection,
+    body.phone-view-mode #playgroundStudio,
+    body.phone-view-mode #campaignSection,
+    body.phone-view-mode footer {
+      max-width: 430px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      border-left: 2px solid rgba(99, 102, 241, 0.35) !important;
+      border-right: 2px solid rgba(99, 102, 241, 0.35) !important;
+    }
+    body.phone-view-mode #playgroundStudio {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    body.phone-view-mode #playgroundStudio > aside,
+    body.phone-view-mode #playgroundStudio > section {
+      width: 100% !important;
+      max-height: none !important;
+    }
+    body.phone-view-mode #mobileStickyPreviewDock {
+      display: block !important;
+    }
+
+    /* Desktop Mode Forces Side-by-Side 2-Column Studio Even on Smaller Screens */
+    body.desktop-view-mode #playgroundStudio {
+      display: grid !important;
+      grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    }
+    body.desktop-view-mode #playgroundStudio > aside {
+      grid-column: span 5 / span 5 !important;
+    }
+    body.desktop-view-mode #playgroundStudio > section {
+      grid-column: span 7 / span 7 !important;
+    }
+    body.desktop-view-mode #mobileStickyPreviewDock {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
@@ -259,6 +303,10 @@
       <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
         <button id="modePosterBtn" onclick="setAdMode('poster')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Poster AD</button>
         <button id="modeVideoBtn" onclick="setAdMode('video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Video AD (Animated)</button>
+      </div>
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-indigo-500/40" title="Switch between Phone Mode and Desktop Mode">
+        <button id="viewPhonePill" type="button" onclick="setDeviceViewMode('phone')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1">📱 Phone</button>
+        <button id="viewDesktopPill" type="button" onclick="setDeviceViewMode('desktop')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition flex items-center gap-1">🖥️ Desktop</button>
       </div>
       <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
         <button id="themeDarkPill" type="button" onclick="setThemeExplicit('dark')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">🌙 Dark</button>
@@ -886,7 +934,23 @@
         </div>
       </div>
 
-      <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-2xl flex items-center justify-center relative">
+      <!-- Quick Phone Mode vs Desktop Mode Switcher Bar Above Live Template -->
+      <div class="mb-2.5 w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-2xl">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="currentViewModeLabel" class="text-xs font-extrabold text-slate-200">🖥️ Desktop Studio Mode</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="canvasPhoneModeBtn" onclick="setDeviceViewMode('phone')" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
+            📱 Phone Mode
+          </button>
+          <button type="button" id="canvasDesktopModeBtn" onclick="setDeviceViewMode('desktop')" class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-extrabold border border-indigo-400 transition">
+            🖥️ Desktop Mode
+          </button>
+        </div>
+      </div>
+
+      <div id="canvasPreviewFrame" class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-2xl flex items-center justify-center relative transition-all duration-300">
         <canvas id="adCanvas" width="1080" height="1080" class="rounded-xl shadow-lg"></canvas>
         <div id="recordingBadge" class="hidden absolute top-7 left-7 px-3.5 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-lg animate-pulse">
           <span class="w-2.5 h-2.5 rounded-full bg-white"></span> <span id="recordingBadgeText">RENDERING AI VIDEO AD...</span>
@@ -3777,8 +3841,57 @@ If the user is just asking a how-to question about the website, return JSON with
       }
     }
 
+    let currentDeviceViewMode = localStorage.getItem('myoad_device_view_mode') || (window.innerWidth < 768 ? 'phone' : 'desktop');
+
+    function setDeviceViewMode(mode) {
+      currentDeviceViewMode = mode === 'phone' ? 'phone' : 'desktop';
+      localStorage.setItem('myoad_device_view_mode', currentDeviceViewMode);
+
+      const isPhone = currentDeviceViewMode === 'phone';
+      document.body.classList.toggle('phone-view-mode', isPhone);
+      document.body.classList.toggle('desktop-view-mode', !isPhone);
+
+      const pPill = document.getElementById('viewPhonePill');
+      const dPill = document.getElementById('viewDesktopPill');
+      if (pPill && dPill) {
+        pPill.className = isPhone
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1';
+        dPill.className = !isPhone
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1';
+      }
+
+      const cPhoneBtn = document.getElementById('canvasPhoneModeBtn');
+      const cDeskBtn = document.getElementById('canvasDesktopModeBtn');
+      const lbl = document.getElementById('currentViewModeLabel');
+      const frame = document.getElementById('canvasPreviewFrame');
+
+      if (cPhoneBtn && cDeskBtn) {
+        cPhoneBtn.className = isPhone
+          ? 'px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-extrabold border border-indigo-400 transition'
+          : 'px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition';
+        cDeskBtn.className = !isPhone
+          ? 'px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-extrabold border border-indigo-400 transition'
+          : 'px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition';
+      }
+
+      if (lbl) {
+        lbl.textContent = isPhone ? '📱 Phone Mode (Mobile Layout & Live Sticky Dock)' : '🖥️ Desktop Studio Mode (Side-by-Side Widescreen)';
+      }
+
+      if (frame) {
+        frame.className = isPhone
+          ? 'bg-slate-900/95 border-4 border-indigo-500/50 p-3 rounded-[32px] shadow-2xl flex items-center justify-center relative transition-all duration-300 max-w-[380px] w-full'
+          : 'bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-2xl flex items-center justify-center relative transition-all duration-300';
+      }
+
+      renderAd();
+    }
+
     initNvidiaQuickConfigUI();
     initThemeMode();
+    setDeviceViewMode(currentDeviceViewMode);
     changeAppLanguage(currentAppLang, false);
     initIndexedDbStorage();
     renderSavedAccountsPills();
