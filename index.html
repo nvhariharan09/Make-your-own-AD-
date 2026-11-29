@@ -162,7 +162,7 @@
 
     <!-- WhatsApp Community Link, Admin Button & User Pill -->
     <div class="flex items-center gap-2">
-      <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
+      <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
         <span>💬</span> <span id="headerWhatsappText">Join WhatsApp Group</span>
       </a>
       <button id="headerAdminBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-xs font-bold flex items-center gap-1 transition">
@@ -517,7 +517,7 @@
               </div>
               <!-- Hidden legacy inputs kept for compatibility -->
               <input id="adminWaTitleInput" type="hidden" value="Join WhatsApp Group" />
-              <input id="adminWaLinkInput" type="hidden" value="https://chat.whatsapp.com/" />
+              <input id="adminWaLinkInput" type="hidden" value="https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2" />
               <input id="adminSocialLinkInput" type="hidden" value="" />
 
               <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs shadow-lg transition">
@@ -1062,7 +1062,7 @@
       // AUTO-POST AD TO ALL LINKED WHATSAPP GROUPS CONFIGURED IN ADMIN PAGE
       const cfg = getAdminConfig();
       const activeGroups = (cfg.waGroups || []).filter(g => g.active);
-      const primaryGroup = activeGroups[0] || (cfg.waGroups || [])[0] || { name: cfg.waTitle || 'WhatsApp Group', link: cfg.waLink || 'https://chat.whatsapp.com/' };
+      const primaryGroup = activeGroups[0] || (cfg.waGroups || [])[0] || { name: cfg.waTitle || 'WhatsApp Group', link: cfg.waLink || 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2' };
       const currentUser = JSON.parse(localStorage.getItem('myoad_session_user') || '{"name":"User"}');
       const brandVal = document.getElementById('brandInput').value.trim();
       const headlineVal = document.getElementById('headlineInput').value.trim();
@@ -1386,18 +1386,26 @@
         {
           id: 'grp_default',
           name: 'Make Your Own AD Official Group',
-          link: 'https://chat.whatsapp.com/',
+          link: 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2',
           webhook: '',
           active: true
         }
       ];
       try {
         const parsed = JSON.parse(localStorage.getItem('myoad_admin_config') || 'null');
+        if (parsed) {
+          if (!parsed.waLink || parsed.waLink === 'https://chat.whatsapp.com/') parsed.waLink = 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2';
+          if (Array.isArray(parsed.waGroups)) {
+            parsed.waGroups.forEach(g => {
+              if (!g.link || g.link === 'https://chat.whatsapp.com/') g.link = 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2';
+            });
+          }
+        }
         if (!parsed) {
           return {
             adminPin: 'admin123',
             waTitle: 'Join WhatsApp Group',
-            waLink: 'https://chat.whatsapp.com/',
+            waLink: 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2',
             waNumber: '6374676741',
             socialLink: '',
             autoOpenWa: true,
@@ -1409,7 +1417,7 @@
             {
               id: 'grp_1',
               name: parsed.waTitle || 'Make Your Own AD Official Group',
-              link: parsed.waLink || 'https://chat.whatsapp.com/',
+              link: parsed.waLink || 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2',
               webhook: '',
               active: true
             }
@@ -1420,7 +1428,7 @@
         return {
           adminPin: 'admin123',
           waTitle: 'Join WhatsApp Group',
-          waLink: 'https://chat.whatsapp.com/',
+          waLink: 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2',
           waNumber: '6374676741',
           socialLink: '',
           autoOpenWa: true,
@@ -1565,7 +1573,7 @@
       const txt = document.getElementById('headerWhatsappText');
       if (btn && txt) {
         txt.textContent = cfg.waTitle || 'Join WhatsApp Group';
-        btn.href = cfg.waLink || 'https://chat.whatsapp.com/';
+        btn.href = cfg.waLink || 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2';
       }
     }
 
@@ -1620,7 +1628,7 @@
       document.getElementById('statTotalUsers').textContent = String(totalUsers);
       document.getElementById('statTotalSignIns').textContent = String(totalSignIns);
       document.getElementById('statTotalAdsPublished').textContent = String(totalAds);
-      document.getElementById('statWhatsappStatus').textContent = cfg.waLink && cfg.waLink !== 'https://chat.whatsapp.com/'
+      document.getElementById('statWhatsappStatus').textContent = cfg.waLink && Boolean(cfg.waLink)
         ? 'Connected ✓'
         : 'Default Link';
 
