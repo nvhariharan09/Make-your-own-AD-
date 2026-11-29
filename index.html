@@ -1293,7 +1293,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM API Key (nvapi-...)</label>
-                    <input id="nvidiaApiKeyInput" type="password" placeholder="nvapi-..." oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                    <input id="nvidiaApiKeyInput" type="password" value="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" placeholder="nvapi-..." oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM Model</label>
@@ -1367,14 +1367,18 @@
 
     // NVIDIA NIM API Configuration (OpenAI-compatible /v1/chat/completions endpoint)
     const DEFAULT_NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
-    const DEFAULT_NVIDIA_API_KEY = 'nvapi-YOUR_NVIDIA_API_KEY';
+    const DEFAULT_NVIDIA_API_KEY = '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';
     const DEFAULT_NVIDIA_MODEL = 'meta/llama-3.1-70b-instruct';
 
     function getNvidiaApiConfig() {
       const cfg = typeof getAdminConfig === 'function' ? getAdminConfig() : {};
+      let storedKey = cfg.nvidiaApiKey || localStorage.getItem('myoad_nvidia_api_key') || '';
+      if (!storedKey || storedKey === 'nvapi-YOUR_NVIDIA_API_KEY') {
+        storedKey = DEFAULT_NVIDIA_API_KEY;
+      }
       return {
         apiUrl: cfg.nvidiaApiUrl || localStorage.getItem('myoad_nvidia_api_url') || DEFAULT_NVIDIA_API_URL,
-        apiKey: cfg.nvidiaApiKey || localStorage.getItem('myoad_nvidia_api_key') || DEFAULT_NVIDIA_API_KEY,
+        apiKey: storedKey,
         model: cfg.nvidiaModel || localStorage.getItem('myoad_nvidia_model') || DEFAULT_NVIDIA_MODEL
       };
     }
@@ -3762,7 +3766,7 @@ If the user is just asking a how-to question about the website, return JSON with
 
     function initNvidiaQuickConfigUI() {
       const nv = getNvidiaApiConfig();
-      if (document.getElementById('nvidiaApiKeyInput') && nv.apiKey !== DEFAULT_NVIDIA_API_KEY) {
+      if (document.getElementById('nvidiaApiKeyInput') && nv.apiKey) {
         document.getElementById('nvidiaApiKeyInput').value = nv.apiKey;
       }
       if (document.getElementById('nvidiaModelSelect')) {
