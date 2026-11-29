@@ -271,6 +271,9 @@
       <button type="button" onclick="toggleThemeMode()" class="themeToggleBtn px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 hover:opacity-90 flex items-center gap-1.5 transition" title="Switch Dark / Light Mode">
         <span class="themeIcon">☀️</span> <span class="themeLabel">Light Mode</span>
       </button>
+      <button type="button" onclick="toggleAiAssistant(true)" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 text-xs font-bold flex items-center gap-1.5 transition">
+        <span>🤖</span> <span id="headerAssistantBtnText">AI Assistant</span>
+      </button>
       <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
         <span>💬</span> <span id="headerWhatsappText">Join WhatsApp Group</span>
       </a>
@@ -1070,6 +1073,83 @@
   <footer class="border-t border-slate-800 bg-slate-950 px-6 py-5 text-center text-xs text-slate-500">
     © 2026 Make Your Own AD — AI Ad Lab Studio. Simplifying ad creation with AI magic & instant WhatsApp Group broadcasting! ✨
   </footer>
+
+
+  <!-- FLOATING AI HELP ASSISTANT WIDGET (MULTI-LANGUAGE + VOICE + ONE-CLICK ACTIONS) -->
+  <div id="aiAssistantRoot" class="fixed bottom-4 right-4 z-40 flex flex-col items-end">
+    
+    <!-- Expandable Assistant Chat Panel -->
+    <div id="aiAssistantPanel" class="hidden mb-3 w-[340px] sm:w-[385px] max-w-[calc(100vw-2rem)] bg-slate-900/95 backdrop-blur-xl border-2 border-indigo-500/50 rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-all duration-200" style="max-height: 80vh;">
+      
+      <!-- Assistant Header -->
+      <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 py-3 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-lg shadow-inner relative">
+            🤖
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-indigo-700 absolute -bottom-0.5 -right-0.5"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h4 id="astHeaderTitle" class="text-xs font-extrabold tracking-wide text-white">AI Ad Studio Assistant</h4>
+              <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white/20 text-white">24/7 Help</span>
+            </div>
+            <p id="astHeaderSub" class="text-[10px] text-indigo-100">Ask anything or let me build your ad!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="toggleAssistantVoiceOutput()" id="astVoiceToggleBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition" title="Toggle Voice Guide">
+            🔊 Voice
+          </button>
+          <button type="button" onclick="toggleAiAssistant(false)" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold text-white transition" title="Minimize Assistant">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Comfort Action Chips -->
+      <div class="px-3 py-2 bg-slate-950/80 border-b border-slate-800 flex flex-wrap gap-1.5">
+        <button type="button" onclick="assistantQuickAction('how_to_use')" id="astChipHow" class="px-2.5 py-1 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-[10px] font-bold text-indigo-300 transition">
+          🧭 How to make an Ad?
+        </button>
+        <button type="button" onclick="assistantQuickAction('write_prompt')" id="astChipPrompt" class="px-2.5 py-1 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[10px] font-bold text-purple-300 transition">
+          🪄 Auto-Write My Ad
+        </button>
+        <button type="button" onclick="assistantQuickAction('make_video')" id="astChipVideo" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-[10px] font-bold text-rose-300 transition">
+          🎬 Make 8s Video
+        </button>
+        <button type="button" onclick="assistantQuickAction('whatsapp_help')" id="astChipWa" class="px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 transition">
+          💬 WhatsApp Share
+        </button>
+        <button type="button" onclick="assistantQuickAction('font_bigger')" id="astChipFont" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[10px] font-bold text-amber-300 transition">
+          🔤 Bigger Letters
+        </button>
+      </div>
+
+      <!-- Chat Messages Feed -->
+      <div id="astChatMessages" class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs" style="max-height: 310px; min-height: 210px;">
+      </div>
+
+      <!-- Input Box + Microphone Voice Dictation -->
+      <form onsubmit="handleAssistantUserMessage(event)" class="p-2.5 bg-slate-950 border-t border-slate-800 flex items-center gap-1.5">
+        <button type="button" onclick="startAssistantVoiceInput()" id="astMicBtn" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-sm shrink-0 transition" title="Speak your question or business idea">
+          🎤
+        </button>
+        <input id="astUserInput" type="text" placeholder="Type your business or ask for help..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500" />
+        <button type="submit" id="astSendBtn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-95 text-white font-extrabold text-xs shadow shrink-0 transition">
+          Send
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Launcher Button -->
+    <button type="button" onclick="toggleAiAssistant()" id="aiAssistantLauncherBtn" class="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-extrabold text-xs shadow-2xl shadow-indigo-500/40 border-2 border-white/20 transition-all hover:scale-105">
+      <span class="text-lg relative">
+        🤖
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping absolute -top-0.5 -right-0.5"></span>
+      </span>
+      <span id="astLauncherLabel">Need Help? Ask AI Assistant</span>
+    </button>
+  </div>
 
   <!-- ADMIN DASHBOARD & WHATSAPP GROUP MANAGER MODAL -->
   <div id="adminModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md overflow-y-auto p-3 sm:p-6">
@@ -3225,6 +3305,7 @@
         sel.value = currentAppLang;
       });
 
+      if (typeof syncAssistantLanguageUI === 'function') syncAssistantLanguageUI();
       const t = APP_TRANSLATIONS[currentAppLang];
       const heroH2 = document.querySelector('#heroSection h2');
       const heroP = document.querySelector('#heroSection p');
@@ -3262,6 +3343,352 @@
         if (document.getElementById('scene3Input')) document.getElementById('scene3Input').value = t.samplePrice + ' • ' + t.sampleCta;
         renderAd();
       }
+    }
+
+
+    // ================= INTERACTIVE AI USER HELP ASSISTANT ENGINE =================
+    let assistantOpen = false;
+    let assistantVoiceEnabled = false;
+
+    const ASSISTANT_I18N = {
+      en: {
+        launcher: 'Need Help? Ask AI Assistant',
+        headerTitle: 'AI Ad Studio Assistant',
+        headerSub: 'Ask anything or let me build your ad!',
+        chipHow: '🧭 How to make an Ad?',
+        chipPrompt: '🪄 Auto-Write My Ad',
+        chipVideo: '🎬 Make 8s Video',
+        chipWa: '💬 WhatsApp Share',
+        chipFont: '🔤 Bigger Letters',
+        placeholder: 'Type your business or ask for help...',
+        welcome: '👋 Hi! I am your **AI Ad Studio Assistant**. Tell me what business or offer you want to promote (for example: *"Bakery cake offer ₹299, call 9876543210"*), or tap any quick button above and I will set up your poster & 8-second video ad for you!',
+        howGuide: '✅ **3 Easy Steps to Make Your Ad:**\n1️⃣ Enter your **Product Name, Price (₹), Sale Price & Phone** in the left box.\n2️⃣ Slide **Headline Size** or pick a style while watching the **Live Template Preview**.\n3️⃣ Tap **✨ Create Template & Post** or **🎬 Create AI Video AD**!',
+        promptHelp: '🪄 Tell me your **Shop/Business Name, Offer Price (₹), and Phone Number** in the box below — or tap the button below to load a high-converting template right now!',
+        videoStarted: '🎬 I switched your studio to **8-Second AI Video Mode** and started rendering your animated commercial with music & storyboard!',
+        waStarted: '💬 Preparing your ad and opening **WhatsApp Group Share** so you can post it in one tap!',
+        fontScaled: '🔤 Done! I increased your **Headline & Offer Letter Size to Large (120%)** and updated the live template preview.'
+      },
+      ta: {
+        launcher: 'உதவி தேவையா? AI உதவியாளர்',
+        headerTitle: 'AI விளம்பர உதவியாளர்',
+        headerSub: 'எதுவும் கேளுங்கள், நான் விளம்பரம் உருவாக்குகிறேன்!',
+        chipHow: '🧭 விளம்பரம் செய்வது எப்படி?',
+        chipPrompt: '🪄 தானாக விளம்பரம் எழுது',
+        chipVideo: '🎬 8s வீடியோ உருவாக்கு',
+        chipWa: '💬 வாட்ஸ்அப் பகிர்வு',
+        chipFont: '🔤 பெரிய எழுத்துக்கள்',
+        placeholder: 'உங்கள் தொழில் அல்லது கேள்வியை உள்ளிடவும்...',
+        welcome: '👋 வணக்கம்! நான் உங்கள் **AI விளம்பர உதவியாளர்**. உங்கள் கடை அல்லது ஆஃபர் விவரங்களைச் சொல்லுங்கள் (உதாரணம்: *"பேக்கரி கேக் ஆஃபர் ₹299, போன் 9876543210"*), நானே உங்கள் போஸ்டர் மற்றும் வீடியோவைத் தயார் செய்து தருகிறேன்!',
+        howGuide: '✅ **விளம்பரம் உருவாக்க 3 எளிய படிகள்:**\n1️⃣ உங்கள் **தொழில் பெயர், விலை (₹) மற்றும் போன் எண்ணை** உள்ளிடவும்.\n2️⃣ எழுத்து அளவை (Font Size) மாற்றி நேரடிப் பிரிவியூவில் பார்க்கவும்.\n3️⃣ **✨ போஸ்டர் உருவாக்கு** அல்லது **🎬 AI வீடியோ உருவாக்கு** பட்டனை அழுத்தவும்!',
+        promptHelp: '🪄 உங்கள் **கடை பெயர், ஆஃபர் விலை (₹) மற்றும் போன் எண்ணை** கீழே உள்ளிடவும் — நான் உடனே போஸ்டரை உருவாக்குகிறேன்!',
+        videoStarted: '🎬 உங்கள் விளம்பரத்தை **8-வினாடி AI வீடியோ பயன்முறைக்கு** மாற்றி வீடியோவை உருவாக்குகிறேன்!',
+        waStarted: '💬 உங்கள் விளம்பரத்தை வாட்ஸ்அப் குழுவில் பகிரத் தயார் செய்கிறேன்!',
+        fontScaled: '🔤 எழுத்துக்களின் அளவை **Large (120%)** ஆகப் பெரிதாக்கிவிட்டேன்!'
+      },
+      hi: {
+        launcher: 'मदद चाहिए? AI असिस्टेंट से पूछें',
+        headerTitle: 'AI ऐड स्टूडियो असिस्टेंट',
+        headerSub: 'कुछ भी पूछें या मुझसे अपना विज्ञापन बनवाएं!',
+        chipHow: '🧭 विज्ञापन कैसे बनाएं?',
+        chipPrompt: '🪄 मेरा विज्ञापन लिखें',
+        chipVideo: '🎬 8s वीडियो बनाएं',
+        chipWa: '💬 व्हाट्सएप शेयर',
+        chipFont: '🔤 बड़े अक्षर',
+        placeholder: 'अपना व्यवसाय लिखें या मदद मांगें...',
+        welcome: '👋 नमस्ते! मैं आपका **AI ऐड स्टूडियो असिस्टेंट** हूँ। मुझे अपने व्यवसाय या ऑफर के बारे में बताएं (जैसे: *"बेकरी केक ऑफर ₹299, कॉल 9876543210"*), या ऊपर दिए गए किसी भी बटन को दबाएं!',
+        howGuide: '✅ **विज्ञापन बनाने के 3 आसान स्टेप्स:**\n1️⃣ अपना **उत्पाद नाम, कीमत (₹), सेल प्राइस और फोन नंबर** भरें।\n2️⃣ **लाइव टेम्पलेट प्रीव्यू** देखते हुए फॉन्ट साइज या स्टाइल चुनें।\n3️⃣ **✨ टेम्पलेट बनाएं** या **🎬 AI वीडियो बनाएं** पर क्लिक करें!',
+        promptHelp: '🪄 नीचे अपने **दुकान का नाम, ऑफर कीमत (₹) और फोन नंबर** लिखें — मैं तुरंत आपका टेम्पलेट तैयार कर दूंगा!',
+        videoStarted: '🎬 मैंने स्टूडियो को **8-सेकंड AI वीडियो मोड** पर सेट कर दिया है और वीडियो तैयार हो रहा है!',
+        waStarted: '💬 आपका विज्ञापन व्हाट्सएप ग्रुप में शेयर करने के लिए तैयार किया जा रहा है!',
+        fontScaled: '🔤 हो गया! मैंने आपके टेम्पलेट के अक्षरों का आकार **Large (120%)** कर दिया है।'
+      },
+      te: {
+        launcher: 'సహాయం కావాలా? AI అసిస్టెంట్',
+        headerTitle: 'AI యాడ్ స్టూడియో అసిస్టెంట్',
+        headerSub: 'ఏదైనా అడగండి లేదా మీ యాడ్‌ను తయారు చేయనివ్వండి!',
+        chipHow: '🧭 యాడ్ ఎలా తయారు చేయాలి?',
+        chipPrompt: '🪄 ఆటో-యాడ్ రాయండి',
+        chipVideo: '🎬 8s వీడియో యాడ్',
+        chipWa: '💬 వాట్సాప్ షేర్',
+        chipFont: '🔤 పెద్ద అక్షరాలు',
+        placeholder: 'మీ వ్యాపార వివరాలు లేదా ప్రశ్నను టైప్ చేయండి...',
+        welcome: '👋 నమస్కారం! నేను మీ **AI యాడ్ స్టూడియో అసిస్టెంట్**. మీ వ్యాపారం లేదా ఆఫర్ వివరాలను చెప్పండి, నేను వెంటనే మీ పోస్టర్ మరియు 8-సెకన్ల వీడియో యాడ్‌ను సిద్ధం చేస్తాను!',
+        howGuide: '✅ **యాడ్ రూపొందించడానికి 3 సులభమైన దశలు:**\n1️⃣ మీ **ఉత్పత్తి పేరు, ధర (₹) & ఫోన్ నంబర్** నమోదు చేయండి.\n2️⃣ పైన కనిపించే **లైవ్ ప్రివ్యూ** చూస్తూ ఫాంట్ సైజు మార్చుకోండి.\n3️⃣ **✨ టెంప్లేట్ రూపొందించు** లేదా **🎬 AI వీடியோ యాడ్** నొక్కండి!',
+        promptHelp: '🪄 మీ **షాప్ పేరు, ఆఫర్ ధర (₹) మరియు ఫోన్ నంబర్** కింద టైప్ చేయండి!',
+        videoStarted: '🎬 8-సెకన్ల AI వీడియో యాడ్ రెండరింగ్ ప్రారంభించాను!',
+        waStarted: '💬 మీ యాడ్‌ను వాట్సాప్ గ్రూప్‌లో పోస్ట్ చేయడానికి సిద్ధం చేస్తున్నాను!',
+        fontScaled: '🔤 అక్షరాల పరిమాణాన్ని **Large (120%)** కు పెంచాను!'
+      },
+      kn: {
+        launcher: 'ಸಹಾಯ ಬೇಕೇ? AI ಅಸಿಸ್ಟೆಂಟ್ ಕೇಳಿ',
+        headerTitle: 'AI ಜಾಹೀರಾತು ಅಸಿಸ್ಟೆಂಟ್',
+        headerSub: 'ಏನನ್ನಾದರೂ ಕೇಳಿ ಅಥವಾ ನಿಮ್ಮ ಜಾಹೀರಾತು ರಚಿಸಲು ಹೇಳಿ!',
+        chipHow: '🧭 ಜಾಹೀರಾತು ಮಾಡುವುದು ಹೇಗೆ?',
+        chipPrompt: '🪄 ಜಾಹೀರಾತು ಬರೆಯಿರಿ',
+        chipVideo: '🎬 8s ವಿಡಿಯೋ ಮಾಡಿ',
+        chipWa: '💬 ವಾಟ್ಸಾಪ್ ಶೇರ್',
+        chipFont: '🔤 ದೊಡ್ಡ ಅಕ್ಷರಗಳು',
+        placeholder: 'ನಿಮ್ಮ ವ್ಯಾಪಾರದ ವಿವರ ಟೈಪ್ ಮಾಡಿ...',
+        welcome: '👋 ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ **AI ಜಾಹೀರಾತು ಅಸಿಸ್ಟೆಂಟ್**. ನಿಮ್ಮ ವ್ಯಾಪಾರ ಅಥವಾ ಆಫರ್ ವಿವರಗಳನ್ನು ತಿಳಿಸಿ, ನಾನು ತಕ್ಷಣ ಪೋಸ್ಟರ್ ಮತ್ತು ವಿಡಿಯೋ ಜಾಹೀರಾತು ರಚಿಸುತ್ತೇನೆ!',
+        howGuide: '✅ **ಜಾಹೀರಾತು ರಚಿಸಲು 3 ಸುಲಭ ಹಂತಗಳು:**\n1️⃣ ನಿಮ್ಮ **ಉತ್ಪನ್ನದ ಹೆಸರು, ಬೆಲೆ (₹) ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆ** ನಮೂದಿಸಿ.\n2️⃣ ಲೈವ್ ಪ್ರಿವ್ಯೂ ನೋಡುತ್ತಾ ಫಾಂಟ್ ಗಾತ್ರವನ್ನು ಹೊಂದಿಸಿ.\n3️⃣ **✨ ಟೆಂಪ್ಲೇಟ್ ರಚಿಸಿ** ಅಥವಾ **🎬 AI ವಿಡಿಯೋ ರಚಿಸಿ** ಒತ್ತಿರಿ!',
+        promptHelp: '🪄 ನಿಮ್ಮ **ಅಂಗಡಿ ಹೆಸರು, ಆಫರ್ ಬೆಲೆ (₹) ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆ** ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ!',
+        videoStarted: '🎬 8-ಸೆಕೆಂಡ್ AI ವಿಡಿಯೋ ಜಾಹೀರಾತು ರಚಿಸಲಾಗುತ್ತಿದೆ!',
+        waStarted: '💬 ನಿಮ್ಮ ಜಾಹೀರಾತನ್ನು ವಾಟ್ಸಾಪ್ ಗ್ರೂಪ್‌ಗೆ ಕಳುಹಿಸಲು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ!',
+        fontScaled: '🔤 ಅಕ್ಷರಗಳ ಗಾತ್ರವನ್ನು **Large (120%)** ಗೆ ಹೆಚ್ಚಿಸಲಾಗಿದೆ!'
+      },
+      ml: {
+        launcher: 'സഹായം വേണോ? AI അസിസ്റ്റന്റ്',
+        headerTitle: 'AI പരസ്യ അസിസ്റ്റന്റ്',
+        headerSub: 'എന്തും ചോദിക്കൂ, ഞാൻ പരസ്യം നിർമ്മിച്ചു തരാം!',
+        chipHow: '🧭 പരസ്യം എങ്ങനെ നിർമ്മിക്കാം?',
+        chipPrompt: '🪄 പരസ്യം എഴുതിത്തരൂ',
+        chipVideo: '🎬 8s വീഡിയോ പരസ്യം',
+        chipWa: '💬 വാട്ട്‌സ്ആപ്പ് ഷെയർ',
+        chipFont: '🔤 വലിയ അക്ഷരങ്ങൾ',
+        placeholder: 'നിങ്ങളുടെ ബിസിനസ്സ് വിവരങ്ങൾ ടൈപ്പ് ചെയ്യുക...',
+        welcome: '👋 നമസ്കാരം! ഞാൻ നിങ്ങളുടെ **AI പരസ്യ അസിസ്റ്റന്റ്** ആണ്. നിങ്ങളുടെ ബിസിനസ്സ് അല്ലെങ്കിൽ ഓഫർ വിവരങ്ങൾ പറയൂ, ഞാൻ പോസ്റ്ററും വീഡിയോ പരസ്യവും തയ്യാറാക്കി തരാം!',
+        howGuide: '✅ **പരസ്യം നിർമ്മിക്കാൻ 3 എളുപ്പവഴികൾ:**\n1️⃣ നിങ്ങളുടെ **ഉൽപ്പന്നത്തിന്റെ പേര്, വില (₹), ഫോൺ നമ്പർ** നൽകുക.\n2️⃣ ലൈവ് പ്രിവ്യൂ കണ്ടുകൊണ്ട് ഫോണ്ട് സൈസ് മാറ്റുക.\n3️⃣ **✨ ടെംപ്ലേറ്റ് നിർമ്മിക്കുക** അല്ലെങ്കിൽ **🎬 AI വീഡിയോ** ബട്ടൺ അമർത്തുക!',
+        promptHelp: '🪄 നിങ്ങളുടെ **സ്ഥാപനത്തിന്റെ പേര്, ഓഫർ വില (₹), ഫോൺ നമ്പർ** താഴെ ടൈപ്പ് ചെയ്യുക!',
+        videoStarted: '🎬 8-സെക്കൻഡ് AI വീഡിയോ പരസ്യം തയ്യാറാക്കുന്നു!',
+        waStarted: '💬 വാട്ട്‌സ്ആപ്പ് ഗ്രൂപ്പിൽ ഷെയർ ചെയ്യാൻ പരസ്യം തയ്യാറാക്കുന്നു!',
+        fontScaled: '🔤 അക്ഷരങ്ങളുടെ വലിപ്പം **Large (120%)** ആക്കി മാറ്റിയിട്ടുണ്ട്!'
+      }
+    };
+
+    function syncAssistantLanguageUI() {
+      const d = ASSISTANT_I18N[currentAppLang] || ASSISTANT_I18N.en;
+      if (document.getElementById('astLauncherLabel')) document.getElementById('astLauncherLabel').textContent = d.launcher;
+      if (document.getElementById('astHeaderTitle')) document.getElementById('astHeaderTitle').textContent = d.headerTitle;
+      if (document.getElementById('astHeaderSub')) document.getElementById('astHeaderSub').textContent = d.headerSub;
+      if (document.getElementById('astChipHow')) document.getElementById('astChipHow').textContent = d.chipHow;
+      if (document.getElementById('astChipPrompt')) document.getElementById('astChipPrompt').textContent = d.chipPrompt;
+      if (document.getElementById('astChipVideo')) document.getElementById('astChipVideo').textContent = d.chipVideo;
+      if (document.getElementById('astChipWa')) document.getElementById('astChipWa').textContent = d.chipWa;
+      if (document.getElementById('astChipFont')) document.getElementById('astChipFont').textContent = d.chipFont;
+      if (document.getElementById('astUserInput')) document.getElementById('astUserInput').placeholder = d.placeholder;
+    }
+
+    function toggleAiAssistant(forceState) {
+      const panel = document.getElementById('aiAssistantPanel');
+      if (!panel) return;
+      assistantOpen = typeof forceState === 'boolean' ? forceState : !assistantOpen;
+      panel.classList.toggle('hidden', !assistantOpen);
+      if (assistantOpen) {
+        syncAssistantLanguageUI();
+        const feed = document.getElementById('astChatMessages');
+        if (feed && feed.children.length === 0) {
+          const d = ASSISTANT_I18N[currentAppLang] || ASSISTANT_I18N.en;
+          appendAssistantMessage('bot', d.welcome);
+        }
+        setTimeout(() => document.getElementById('astUserInput')?.focus(), 120);
+      }
+    }
+
+    function toggleAssistantVoiceOutput() {
+      assistantVoiceEnabled = !assistantVoiceEnabled;
+      const btn = document.getElementById('astVoiceToggleBtn');
+      if (btn) {
+        btn.textContent = assistantVoiceEnabled ? '🔊 Voice ON' : '🔈 Voice';
+        btn.className = assistantVoiceEnabled
+          ? 'px-2 py-1 rounded-lg bg-emerald-500 text-[10px] font-extrabold text-slate-950 transition'
+          : 'px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition';
+      }
+    }
+
+    function speakAssistantReply(text) {
+      if (!assistantVoiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cleanText = text.replace(/[*#_`~>-]/g, '').replace(/\n/g, '. ');
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        const voiceLangMap = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN' };
+        utter.lang = voiceLangMap[currentAppLang] || 'en-IN';
+        utter.rate = 1.04;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function appendAssistantMessage(sender, text, actionHtml = '') {
+      const feed = document.getElementById('astChatMessages');
+      if (!feed) return;
+      const msgDiv = document.createElement('div');
+      const formatted = text
+        .replace(/\n/g, '<br/>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-extrabold">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em class="text-indigo-200">$1</em>');
+
+      if (sender === 'user') {
+        msgDiv.className = 'flex justify-end';
+        msgDiv.innerHTML = `<div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-indigo-600 text-white font-medium shadow">${formatted}</div>`;
+      } else {
+        msgDiv.className = 'flex items-start gap-2';
+        msgDiv.innerHTML = `
+          <div class="w-7 h-7 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-sm shrink-0 mt-0.5">🤖</div>
+          <div class="max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-slate-800/95 border border-slate-700 text-slate-200 leading-relaxed shadow space-y-2">
+            <div>${formatted}</div>
+            ${actionHtml ? `<div class="pt-1 flex flex-wrap gap-1.5">${actionHtml}</div>` : ''}
+          </div>
+        `;
+      }
+      feed.appendChild(msgDiv);
+      feed.scrollTop = feed.scrollHeight;
+      if (sender === 'bot') speakAssistantReply(text);
+    }
+
+    function assistantQuickAction(actionKey) {
+      const d = ASSISTANT_I18N[currentAppLang] || ASSISTANT_I18N.en;
+      if (actionKey === 'how_to_use') {
+        appendAssistantMessage('bot', d.howGuide, `
+          <button type="button" onclick="document.getElementById('reqProductName').focus(); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px]">✏️ Go to Step 1</button>
+          <button type="button" onclick="generateWithGemini(false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px]">✨ Generate Sample Ad</button>
+        `);
+      } else if (actionKey === 'write_prompt') {
+        appendAssistantMessage('bot', d.promptHelp, `
+          <button type="button" onclick="useElectricalExamplePrompt()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px]">⚡ Load Electrical Offer</button>
+          <button type="button" onclick="useSneakerExamplePrompt()" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-[10px]">👟 Load Fashion Sale</button>
+        `);
+      } else if (actionKey === 'make_video') {
+        appendAssistantMessage('bot', d.videoStarted);
+        generateAiVideoAdFromPrompt();
+      } else if (actionKey === 'whatsapp_help') {
+        appendAssistantMessage('bot', d.waStarted);
+        generateWithGemini(true);
+      } else if (actionKey === 'font_bigger') {
+        setFontSizePreset(120, 'Large');
+        appendAssistantMessage('bot', d.fontScaled, `
+          <button type="button" onclick="setFontSizePreset(140, 'Extra Large')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">Make XL (140%)</button>
+          <button type="button" onclick="setFontSizePreset(100, 'Medium')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-200 font-bold text-[10px]">Reset 100%</button>
+        `);
+      }
+    }
+
+    function applyAssistantDraftToStudio(encodedJson) {
+      try {
+        const draft = JSON.parse(decodeURIComponent(encodedJson));
+        if (draft.productName && document.getElementById('reqProductName')) document.getElementById('reqProductName').value = draft.productName;
+        if (draft.brandName && document.getElementById('reqBusinessName')) document.getElementById('reqBusinessName').value = draft.brandName;
+        if (draft.regularPrice && document.getElementById('reqRegularPrice')) document.getElementById('reqRegularPrice').value = draft.regularPrice;
+        if (draft.salePrice && document.getElementById('reqSalePrice')) document.getElementById('reqSalePrice').value = draft.salePrice;
+        if (draft.phone && document.getElementById('reqOfferPhone')) document.getElementById('reqOfferPhone').value = draft.phone;
+        if (draft.prompt && document.getElementById('aiPromptInput')) document.getElementById('aiPromptInput').value = draft.prompt;
+        syncQuickRequirementsToPrompt();
+        generateWithGemini(false);
+        appendAssistantMessage('bot', '✅ I filled your **Product Details** and generated your live template! Check the preview above.');
+      } catch (e) {}
+    }
+
+    async function handleAssistantUserMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('astUserInput');
+      const userText = inp?.value?.trim();
+      if (!userText) return;
+      inp.value = '';
+      appendAssistantMessage('user', userText);
+
+      const lower = userText.toLowerCase();
+      // Direct command shortcuts
+      if (lower.includes('bigger') || lower.includes('font') || lower.includes('size')) {
+        setFontSizePreset(120, 'Large');
+        appendAssistantMessage('bot', (ASSISTANT_I18N[currentAppLang] || ASSISTANT_I18N.en).fontScaled);
+        return;
+      }
+      if (lower.includes('light mode')) {
+        setThemeExplicit('light');
+        appendAssistantMessage('bot', '☀️ Switched to **Light Mode** for you!');
+        return;
+      }
+      if (lower.includes('dark mode')) {
+        setThemeExplicit('dark');
+        appendAssistantMessage('bot', '🌙 Switched to **Dark Mode** for you!');
+        return;
+      }
+
+      const langNames = { en: 'English', ta: 'Tamil (தமிழ்)', hi: 'Hindi (हिन्दी)', te: 'Telugu (తెలుగు)', kn: 'Kannada (ಕನ್ನಡ)', ml: 'Malayalam (മലയാളം)' };
+      const targetLang = langNames[currentAppLang] || 'English';
+
+      try {
+        const sysPrompt = `You are the friendly AI Help Assistant inside the "Make Your Own AD" website. Respond in ${targetLang}.
+If the user describes a business, product, shop, or offer, extract their details and return JSON with:
+{
+  "reply": "Short helpful response in ${targetLang} (2 sentences max)",
+  "autoFill": {
+    "productName": "Extracted product/service title",
+    "brandName": "Extracted shop/brand name or MAKEYOUROWNAD.IN",
+    "regularPrice": "₹MRP if mentioned or ₹499",
+    "salePrice": "₹Offer price if mentioned or ₹199",
+    "phone": "10-digit phone if mentioned or 6374676741",
+    "prompt": "Polished 2-sentence ad prompt in ${targetLang}"
+  }
+}
+If the user is just asking a how-to question about the website, return JSON with:
+{
+  "reply": "Clear, friendly step-by-step answer in ${targetLang} explaining how to use the feature",
+  "autoFill": null
+}`;
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${_BG_MODEL}:generateContent?key=${encodeURIComponent(_BG_API_KEY)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: sysPrompt + "\n\nUser Message: " + userText }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        if (!res.ok) throw new Error('fallback');
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+        let actionBtns = '';
+        if (parsed.autoFill && parsed.autoFill.productName) {
+          const encoded = encodeURIComponent(JSON.stringify(parsed.autoFill));
+          actionBtns = `<button type="button" onclick="applyAssistantDraftToStudio('${encoded}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-[11px] shadow">⚡ Apply & Generate Ad Now</button>`;
+        }
+        appendAssistantMessage('bot', parsed.reply || 'Here to help!', actionBtns);
+      } catch (err) {
+        // Smart offline fallback: extract price/phone and offer 1-click apply
+        const priceMatch = userText.match(/₹?\s?([0-9]{2,6})/);
+        const phoneMatch = userText.match(/([6-9][0-9]{9})/);
+        const draft = {
+          productName: userText.slice(0, 36),
+          brandName: document.getElementById('reqBusinessName')?.value || 'MAKEYOUROWNAD.IN',
+          regularPrice: priceMatch ? '₹' + (parseInt(priceMatch[1], 10) * 2) : '₹399',
+          salePrice: priceMatch ? '₹' + priceMatch[1] : '₹199',
+          phone: phoneMatch ? phoneMatch[1] : '6374676741',
+          prompt: userText
+        };
+        const encoded = encodeURIComponent(JSON.stringify(draft));
+        appendAssistantMessage(
+          'bot',
+          `✨ I prepared an ad template for **"${draft.productName}"**! Tap the button below to apply it to your live canvas right now:`,
+          `<button type="button" onclick="applyAssistantDraftToStudio('${encoded}')" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-[11px] shadow">⚡ Apply & Generate Ad Now</button>`
+        );
+      }
+    }
+
+    function startAssistantVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        appendAssistantMessage('bot', '🎤 Voice dictation works in Chrome and Edge browsers. You can also type your business details below!');
+        return;
+      }
+      const rec = new SpeechRec();
+      const voiceLangMap = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN' };
+      rec.lang = voiceLangMap[currentAppLang] || 'en-IN';
+      const micBtn = document.getElementById('astMicBtn');
+      if (micBtn) micBtn.className = 'w-9 h-9 rounded-xl bg-rose-600 text-white animate-pulse flex items-center justify-center text-sm shrink-0';
+      rec.onresult = function(evt) {
+        const transcript = evt.results[0][0].transcript;
+        const inp = document.getElementById('astUserInput');
+        if (inp) inp.value = transcript;
+        handleAssistantUserMessage(new Event('submit'));
+      };
+      rec.onend = function() {
+        if (micBtn) micBtn.className = 'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-sm shrink-0 transition';
+      };
+      rec.start();
     }
 
     initThemeMode();
