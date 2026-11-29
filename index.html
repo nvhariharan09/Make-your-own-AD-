@@ -929,44 +929,7 @@
         </div>
         <textarea id="socialCaptionInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199 (Regular ₹399 — Save 50%)! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
 
-        <!-- NVIDIA NIM API Key & Model Configurator -->
-        <details class="text-xs text-slate-400 bg-slate-950/70 p-2.5 rounded-xl border border-emerald-500/30">
-          <summary class="cursor-pointer font-extrabold text-emerald-400 text-[11px] flex items-center justify-between">
-            <span>🟢 NVIDIA NIM API Settings (meta/llama-3.1-70b-instruct)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">NVIDIA AI Active</span>
-          </summary>
-          <div class="mt-2.5 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM API Key (nvapi-...)</label>
-                <input id="nvidiaApiKeyInput" type="password" placeholder="nvapi-..." oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM Model</label>
-                <select id="nvidiaModelSelect" onchange="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-                  <option value="meta/llama-3.1-70b-instruct" selected>meta/llama-3.1-70b-instruct</option>
-                  <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct</option>
-                  <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
-                  <option value="meta/llama-3.1-8b-instruct">meta/llama-3.1-8b-instruct</option>
-                  <option value="mistralai/mixtral-8x22b-instruct-v0.1">mistralai/mixtral-8x22b-instruct-v0.1</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA Endpoint URL</label>
-              <input id="nvidiaApiUrlInput" type="url" value="https://integrate.api.nvidia.com/v1/chat/completions" oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-200" />
-            </div>
-          </div>
-        </details>
 
-        <!-- Optional Webhook / Auto-Broadcast Endpoint (Collapsed by default) -->
-        <details class="text-xs text-slate-400 bg-slate-950/70 p-2 rounded-xl border border-slate-800">
-          <summary class="cursor-pointer font-semibold text-slate-300 text-[11px]">⚡ Background Webhook / Cloud Sync (Optional)</summary>
-          <div class="mt-2 space-y-1.5">
-            <p class="text-[11px] text-slate-400">If you have a Make.com, Zapier, or n8n webhook connected to your social accounts, paste it below for silent cloud broadcasting:</p>
-            <input id="webhookUrlInput" type="url" placeholder="https://hook.eu1.make.com/..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200" />
-          </div>
-        </details>
       </div>
 
       <!-- V0 AI AD CREATOR: INTERACTIVE 8-SECOND STORYBOARD & CAMERA MOVEMENT TIMELINE -->
@@ -1318,6 +1281,41 @@
                   <tbody id="adminUsersTableBody" class="divide-y divide-slate-800 bg-slate-900/40">
                   </tbody>
                 </table>
+              </div>
+
+              <!-- ADMIN-ONLY NVIDIA NIM API & AI ENGINE CONFIGURATION -->
+              <div class="p-3.5 rounded-xl bg-slate-900/95 border-2 border-emerald-500/40 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">🟢 NVIDIA NIM API Settings (Admin Only — Hidden from Users)</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">NVIDIA AI Active ✓</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Configure the NVIDIA NIM API key and model used by the Ad Template Generator and the 24/7 AI Help Assistant. Regular users cannot see these API settings.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM API Key (nvapi-...)</label>
+                    <input id="nvidiaApiKeyInput" type="password" placeholder="nvapi-..." oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM Model</label>
+                    <select id="nvidiaModelSelect" onchange="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                      <option value="meta/llama-3.1-70b-instruct" selected>meta/llama-3.1-70b-instruct</option>
+                      <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct</option>
+                      <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+                      <option value="meta/llama-3.1-8b-instruct">meta/llama-3.1-8b-instruct</option>
+                      <option value="mistralai/mixtral-8x22b-instruct-v0.1">mistralai/mixtral-8x22b-instruct-v0.1</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA Endpoint URL</label>
+                    <input id="nvidiaApiUrlInput" type="url" value="https://integrate.api.nvidia.com/v1/chat/completions" oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-200" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Social Auto-Broadcast Webhook (Optional)</label>
+                    <input id="webhookUrlInput" type="url" placeholder="https://hook.eu1.make.com/..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-200" />
+                  </div>
+                </div>
               </div>
 
               <div class="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/30 space-y-2">
@@ -3091,6 +3089,7 @@
       if (document.getElementById('greenApiGroupId')) document.getElementById('greenApiGroupId').value = cfg.greenGroupId || '';
       document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
       document.getElementById('adminAutoOpenWaInput').checked = cfg.autoOpenWa !== false;
+      if (typeof initNvidiaQuickConfigUI === 'function') initNvidiaQuickConfigUI();
       renderAdminWaGroupsList();
       renderWaPostedAdsFeed();
       refreshAdminTable();
@@ -3147,6 +3146,18 @@
       cfg.greenApiToken = document.getElementById('greenApiToken')?.value?.trim() || '';
       cfg.greenGroupId = document.getElementById('greenApiGroupId')?.value?.trim() || '';
       cfg.autoOpenWa = document.getElementById('adminAutoOpenWaInput').checked;
+      if (document.getElementById('nvidiaApiKeyInput')?.value?.trim()) {
+        cfg.nvidiaApiKey = document.getElementById('nvidiaApiKeyInput').value.trim();
+        localStorage.setItem('myoad_nvidia_api_key', cfg.nvidiaApiKey);
+      }
+      if (document.getElementById('nvidiaModelSelect')?.value) {
+        cfg.nvidiaModel = document.getElementById('nvidiaModelSelect').value;
+        localStorage.setItem('myoad_nvidia_model', cfg.nvidiaModel);
+      }
+      if (document.getElementById('nvidiaApiUrlInput')?.value?.trim()) {
+        cfg.nvidiaApiUrl = document.getElementById('nvidiaApiUrlInput').value.trim();
+        localStorage.setItem('myoad_nvidia_api_url', cfg.nvidiaApiUrl);
+      }
       localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
 
       applyAdminConfigToHeader();
