@@ -627,14 +627,14 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button id="aiGenerateBtn" onclick="generateWithGemini(false)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
+          <button id="aiGenerateBtn" onclick="generateWithNvidia(false)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-1.5 transition">
             <span>✨</span> Create Template & Post
           </button>
           <button id="aiGenerateVideoBtn" onclick="generateAiVideoAdFromPrompt()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-rose-500/25 flex items-center justify-center gap-1.5 transition">
             <span>🎬</span> Create AI Video AD
           </button>
         </div>
-        <button id="aiSubmitAutoBtn" onclick="generateWithGemini(true)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
+        <button id="aiSubmitAutoBtn" onclick="generateWithNvidia(true)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-xs shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
           <span>🚀</span> Create from Prompt & Auto-Post to WhatsApp Group
         </button>
         <p id="aiStatusText" class="text-xs text-emerald-400 text-center font-medium hidden"></p>
@@ -928,6 +928,36 @@
           </div>
         </div>
         <textarea id="socialCaptionInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199 (Regular ₹399 — Save 50%)! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
+
+        <!-- NVIDIA NIM API Key & Model Configurator -->
+        <details class="text-xs text-slate-400 bg-slate-950/70 p-2.5 rounded-xl border border-emerald-500/30">
+          <summary class="cursor-pointer font-extrabold text-emerald-400 text-[11px] flex items-center justify-between">
+            <span>🟢 NVIDIA NIM API Settings (meta/llama-3.1-70b-instruct)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">NVIDIA AI Active</span>
+          </summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM API Key (nvapi-...)</label>
+                <input id="nvidiaApiKeyInput" type="password" placeholder="nvapi-..." oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA NIM Model</label>
+                <select id="nvidiaModelSelect" onchange="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                  <option value="meta/llama-3.1-70b-instruct" selected>meta/llama-3.1-70b-instruct</option>
+                  <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct</option>
+                  <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
+                  <option value="meta/llama-3.1-8b-instruct">meta/llama-3.1-8b-instruct</option>
+                  <option value="mistralai/mixtral-8x22b-instruct-v0.1">mistralai/mixtral-8x22b-instruct-v0.1</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">NVIDIA Endpoint URL</label>
+              <input id="nvidiaApiUrlInput" type="url" value="https://integrate.api.nvidia.com/v1/chat/completions" oninput="saveNvidiaQuickConfig()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-200" />
+            </div>
+          </div>
+        </details>
 
         <!-- Optional Webhook / Auto-Broadcast Endpoint (Collapsed by default) -->
         <details class="text-xs text-slate-400 bg-slate-950/70 p-2 rounded-xl border border-slate-800">
@@ -1337,8 +1367,49 @@
     let startTime = performance.now();
     let currentTemplateStyle = 'modern';
 
-    const _BG_API_KEY = 'AQ.Ab8RN6JGpRc1KXVNb8dYkYojRoPAJV9Cv9P_rDOot1oCxcOkfg';
-    const _BG_MODEL = 'gemini-2.5-flash';
+    // NVIDIA NIM API Configuration (OpenAI-compatible /v1/chat/completions endpoint)
+    const DEFAULT_NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
+    const DEFAULT_NVIDIA_API_KEY = 'nvapi-YOUR_NVIDIA_API_KEY';
+    const DEFAULT_NVIDIA_MODEL = 'meta/llama-3.1-70b-instruct';
+
+    function getNvidiaApiConfig() {
+      const cfg = typeof getAdminConfig === 'function' ? getAdminConfig() : {};
+      return {
+        apiUrl: cfg.nvidiaApiUrl || localStorage.getItem('myoad_nvidia_api_url') || DEFAULT_NVIDIA_API_URL,
+        apiKey: cfg.nvidiaApiKey || localStorage.getItem('myoad_nvidia_api_key') || DEFAULT_NVIDIA_API_KEY,
+        model: cfg.nvidiaModel || localStorage.getItem('myoad_nvidia_model') || DEFAULT_NVIDIA_MODEL
+      };
+    }
+
+    async function callNvidiaNimJson(systemPrompt, userMessage) {
+      const nv = getNvidiaApiConfig();
+      const res = await fetch(nv.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': `Bearer ${nv.apiKey}`
+        },
+        body: JSON.stringify({
+          model: nv.model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMessage }
+          ],
+          temperature: 0.4,
+          top_p: 1,
+          max_tokens: 1024,
+          stream: false
+        })
+      });
+
+      if (!res.ok) throw new Error('NVIDIA API fallback');
+      const data = await res.json();
+      const rawText = data.choices?.[0]?.message?.content || '';
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      const cleaned = (jsonMatch ? jsonMatch[0] : rawText).replace(/```json|```/g, '').trim();
+      return JSON.parse(cleaned);
+    }
 
     const particles = Array.from({ length: 28 }, () => ({
       x: Math.random(),
@@ -1896,6 +1967,10 @@
     }
 
     async function generateWithGemini(autoPublishAfter = false) {
+      return generateWithNvidia(autoPublishAfter);
+    }
+
+    async function generateWithNvidia(autoPublishAfter = false) {
       const category = document.getElementById('aiCategoryInput').value;
       const adType = document.getElementById('adTypeSelectInput')?.value || 'Social Media';
       const adTone = document.getElementById('adToneSelectInput')?.value || 'Professional';
@@ -1956,21 +2031,7 @@
 }`;
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${_BG_MODEL}:generateContent?key=${encodeURIComponent(_BG_API_KEY)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: systemInstruction + "\n\nUser Requirements Prompt: " + userPrompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-
-        if (!res.ok) throw new Error('API fallback');
-        const data = await res.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = rawText.replace(/```json|```/g, '').trim();
-        const parsed = JSON.parse(cleaned);
+        const parsed = await callNvidiaNimJson(systemInstruction, "User Requirements Prompt: " + userPrompt);
         applyAiResult(parsed);
       } catch (err) {
         const fallback = generateLocalSmartAd(userPrompt, category);
@@ -3540,7 +3601,7 @@
       if (actionKey === 'how_to_use') {
         appendAssistantMessage('bot', d.howGuide, `
           <button type="button" onclick="document.getElementById('reqProductName').focus(); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px]">✏️ Go to Step 1</button>
-          <button type="button" onclick="generateWithGemini(false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px]">✨ Generate Sample Ad</button>
+          <button type="button" onclick="generateWithNvidia(false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px]">✨ Generate Sample Ad</button>
         `);
       } else if (actionKey === 'write_prompt') {
         appendAssistantMessage('bot', d.promptHelp, `
@@ -3626,20 +3687,7 @@ If the user is just asking a how-to question about the website, return JSON with
   "autoFill": null
 }`;
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${_BG_MODEL}:generateContent?key=${encodeURIComponent(_BG_API_KEY)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: sysPrompt + "\n\nUser Message: " + userText }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
-
-        if (!res.ok) throw new Error('fallback');
-        const data = await res.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        const parsed = await callNvidiaNimJson(sysPrompt, "User Message: " + userText);
 
         let actionBtns = '';
         if (parsed.autoFill && parsed.autoFill.productName) {
@@ -3691,6 +3739,30 @@ If the user is just asking a how-to question about the website, return JSON with
       rec.start();
     }
 
+
+    function saveNvidiaQuickConfig() {
+      const keyVal = document.getElementById('nvidiaApiKeyInput')?.value?.trim();
+      const modelVal = document.getElementById('nvidiaModelSelect')?.value;
+      const urlVal = document.getElementById('nvidiaApiUrlInput')?.value?.trim();
+      if (keyVal) localStorage.setItem('myoad_nvidia_api_key', keyVal);
+      if (modelVal) localStorage.setItem('myoad_nvidia_model', modelVal);
+      if (urlVal) localStorage.setItem('myoad_nvidia_api_url', urlVal);
+    }
+
+    function initNvidiaQuickConfigUI() {
+      const nv = getNvidiaApiConfig();
+      if (document.getElementById('nvidiaApiKeyInput') && nv.apiKey !== DEFAULT_NVIDIA_API_KEY) {
+        document.getElementById('nvidiaApiKeyInput').value = nv.apiKey;
+      }
+      if (document.getElementById('nvidiaModelSelect')) {
+        document.getElementById('nvidiaModelSelect').value = nv.model;
+      }
+      if (document.getElementById('nvidiaApiUrlInput')) {
+        document.getElementById('nvidiaApiUrlInput').value = nv.apiUrl;
+      }
+    }
+
+    initNvidiaQuickConfigUI();
     initThemeMode();
     changeAppLanguage(currentAppLang, false);
     initIndexedDbStorage();
