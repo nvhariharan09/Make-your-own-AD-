@@ -390,41 +390,103 @@
           </div>
         </div>
 
-        <!-- GUIDED USER REQUIREMENTS PROMPT CARD -->
+        <!-- GUIDED PRODUCT DETAILS & REQUIREMENTS CARD (INSPIRED BY AD-GENERATOR-SWART.VERCEL.APP) -->
         <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-indigo-500/40 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">📋 Tell AI Your Ad Requirements</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">📋 Product Details & Ad Requirements</span>
             <div class="flex items-center gap-1">
               <button type="button" onclick="useElectricalExamplePrompt()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30">⚡ Electrical</button>
               <button type="button" onclick="useSneakerExamplePrompt()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 hover:bg-purple-500/30">👟 Sample</button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">1. Category / Industry</label>
-            <select id="aiCategoryInput" onchange="syncQuickRequirementsToPrompt()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-indigo-500">
-              <option value="Local Business & Services" selected>Local Business & Electrical Works</option>
-              <option value="Fashion & Streetwear">Fashion & Apparel</option>
-              <option value="Tech & Gadgets">Tech & Gadgets</option>
-              <option value="Food, Cafe & Restaurant">Food & Cafe</option>
-              <option value="Event, Concert & Workshop">Event & Concert</option>
-            </select>
-          </div>
-
+          <!-- Product Name * & Brand Name * -->
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">2. Business / Brand Name</label>
-              <input id="reqBusinessName" type="text" placeholder="e.g. Sri Vari Electricals" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Product / Service Name *</label>
+              <input id="reqProductName" type="text" value="24/7 Expert Electrical Works" placeholder="e.g. Home Wiring & MCB Repair" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">3. Offer / Price & Phone</label>
-              <input id="reqOfferPhone" type="text" placeholder="e.g. ₹199 • 6374676741" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Brand Name *</label>
+              <input id="reqBusinessName" type="text" value="MAKEYOUROWNAD.IN" placeholder="e.g. Sri Vari Electricals" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
             </div>
           </div>
 
+          <!-- Categories * + Add Category Tag Builder -->
           <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">4. User Requirements Prompt (Type everything you want in your template & post)</label>
-            <textarea id="aiPromptInput" rows="3" placeholder="Just type your requirements: What service/product, offer price, contact phone number, and template style (e.g. bold, modern, luxury, vertical story)..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">24/7 Expert Electrical Works & Home Wiring Services. Complete house wiring, MCB & fuse repair, inverter & UPS installation, ceiling fan and LED light fitting. Fast doorstep service starting at just ₹199. Call or WhatsApp 6374676741 now.</textarea>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Categories *</label>
+            <div class="flex gap-1.5">
+              <select id="aiCategoryInput" onchange="syncQuickRequirementsToPrompt()" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-indigo-500">
+                <option value="Local Business & Services" selected>Local Business & Electrical Works</option>
+                <option value="Fashion & Streetwear">Fashion & Apparel</option>
+                <option value="Tech & Gadgets">Tech & Gadgets</option>
+                <option value="Food, Cafe & Restaurant">Food & Cafe</option>
+                <option value="Event, Concert & Workshop">Event & Concert</option>
+              </select>
+              <input id="customCategoryTagInput" type="text" placeholder="+ Add tag" class="w-24 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+              <button type="button" onclick="addCategoryTagPill()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Add</button>
+            </div>
+            <div id="categoryTagPillsContainer" class="flex flex-wrap gap-1 mt-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">Electrical</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">Home Service</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">24/7 Support</span>
+            </div>
+          </div>
+
+          <!-- Price (₹) * & Sale Price (₹) + Product URL / Phone -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Price (₹) *</label>
+              <input id="reqRegularPrice" type="text" value="₹399" placeholder="e.g. ₹499" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-emerald-400 mb-0.5">Sale Price (₹)</label>
+              <input id="reqSalePrice" type="text" value="₹199" placeholder="e.g. ₹199" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-emerald-500/50 text-xs text-emerald-300 font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Phone / URL</label>
+              <input id="reqOfferPhone" type="text" value="6374676741" placeholder="Phone or URL" oninput="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+          </div>
+
+          <!-- Ad Type & Ad Tone (8 Tones from ad-generator-swart.vercel.app) -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ad Type</label>
+              <select id="adTypeSelectInput" onchange="syncQuickRequirementsToPrompt()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                <option value="Social Media" selected>📱 Social Media Ad</option>
+                <option value="Email">✉️ Email Campaign</option>
+                <option value="Product Description">🛍️ Product Description</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Ad Tone</label>
+              <select id="adToneSelectInput" onchange="applyAdTonePreset(this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                <option value="Professional" selected>💼 Professional</option>
+                <option value="Friendly">😊 Friendly</option>
+                <option value="Urgent">🔥 Urgent (Flash Sale)</option>
+                <option value="Luxurious">✨ Luxurious</option>
+                <option value="Playful">🎉 Playful</option>
+                <option value="Minimalist">⚪ Minimalist</option>
+                <option value="Bold">⚡ Bold</option>
+                <option value="Conversational">💬 Conversational</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Generate Image? Yes / No Toggle -->
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
+            <span class="text-[11px] font-bold text-slate-300">🖼️ Generate AI Visual Image?</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="genImgYesBtn" onclick="setGenerateImageOption(true)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-extrabold">Yes</button>
+              <button type="button" id="genImgNoBtn" onclick="setGenerateImageOption(false)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold">No</button>
+            </div>
+          </div>
+
+          <!-- Description * / User Requirements Prompt -->
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Description / Full Requirements Prompt *</label>
+            <textarea id="aiPromptInput" rows="3" placeholder="Describe your product/service features, target audience, and offer details..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">24/7 Expert Electrical Works & Home Wiring Services. Complete house wiring, MCB & fuse repair, inverter & UPS installation, ceiling fan and LED light fitting. Fast doorstep service starting at just ₹199. Call or WhatsApp 6374676741 now.</textarea>
           </div>
 
           <div>
@@ -529,13 +591,16 @@
         </div>
         <p id="aiStatusText" class="text-xs text-emerald-400 text-center font-medium"></p>
 
-        <!-- AI Social Caption Output -->
+        <!-- GENERATED AD OUTPUT PANEL (SOCIAL MEDIA / EMAIL / PRODUCT DESCRIPTION) -->
         <div class="pt-2 border-t border-slate-800 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Auto-Generated Social Post & Hashtags</label>
-            <button onclick="copyCaption()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">Copy Post</button>
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Generated Ad Copy</label>
+              <span id="generatedAdTypeBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Social Media • Professional</span>
+            </div>
+            <button onclick="copyCaption()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">📋 Copy Ad</button>
           </div>
-          <textarea id="socialCaptionInput" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
+          <textarea id="socialCaptionInput" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199 (Regular ₹399 — Save 50%)! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
         </div>
 
         <!-- Optional Manual Fine-Tuning Drawer (Collapsed so user only needs the requirements prompt) -->
@@ -1177,20 +1242,107 @@
       }
     }
 
-    function syncQuickRequirementsToPrompt() {
-      const biz = document.getElementById('reqBusinessName')?.value?.trim();
-      const offer = document.getElementById('reqOfferPhone')?.value?.trim();
-      const cat = document.getElementById('aiCategoryInput')?.value || 'Local Business';
-      if (!biz && !offer) return;
-      let built = '';
-      if (biz) built += `${biz} (${cat}). `;
-      if (offer) built += `Special Offer & Contact: ${offer}. `;
-      built += `Professional doorstep service, top quality guarantee, and instant booking.`;
-      document.getElementById('aiPromptInput').value = built;
-      if (biz) {
-        document.getElementById('brandInput').value = biz.toUpperCase();
-        renderAd();
+    let generateVisualImageEnabled = true;
+    let customCategoryTags = ['Electrical', 'Home Service', '24/7 Support'];
+
+    function addCategoryTagPill() {
+      const inp = document.getElementById('customCategoryTagInput');
+      const val = inp?.value?.trim();
+      if (!val) return;
+      if (!customCategoryTags.includes(val)) customCategoryTags.push(val);
+      inp.value = '';
+      renderCategoryTagPills();
+      syncQuickRequirementsToPrompt();
+    }
+
+    function removeCategoryTagPill(idx) {
+      customCategoryTags.splice(idx, 1);
+      renderCategoryTagPills();
+      syncQuickRequirementsToPrompt();
+    }
+
+    function renderCategoryTagPills() {
+      const container = document.getElementById('categoryTagPillsContainer');
+      if (!container) return;
+      container.innerHTML = customCategoryTags.map((t, i) => `
+        <span onclick="removeCategoryTagPill(${i})" class="cursor-pointer px-2 py-0.5 rounded-full bg-indigo-500/20 hover:bg-rose-500/20 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">
+          ${t} ×
+        </span>
+      `).join('');
+    }
+
+    function setGenerateImageOption(enabled) {
+      generateVisualImageEnabled = enabled;
+      const yesBtn = document.getElementById('genImgYesBtn');
+      const noBtn = document.getElementById('genImgNoBtn');
+      if (yesBtn && noBtn) {
+        yesBtn.className = enabled
+          ? 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-extrabold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold';
+        noBtn.className = !enabled
+          ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold';
       }
+      if (!enabled) {
+        clearImage();
+      } else {
+        autoLoadCategoryImage();
+      }
+    }
+
+    function autoLoadCategoryImage() {
+      if (!generateVisualImageEnabled) return;
+      const cat = document.getElementById('aiCategoryInput')?.value || '';
+      const map = {
+        'Local Business & Services': 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80',
+        'Fashion & Streetwear': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80',
+        'Tech & Gadgets': 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
+        'Food, Cafe & Restaurant': 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+        'Event, Concert & Workshop': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80'
+      };
+      if (map[cat]) loadSampleImage(map[cat]);
+    }
+
+    function applyAdTonePreset(tone) {
+      if (tone === 'Luxurious') applyQuickTemplate('luxury');
+      else if (tone === 'Urgent' || tone === 'Bold') applyQuickTemplate('bold');
+      else if (tone === 'Minimalist') applyQuickTemplate('minimal');
+      else applyQuickTemplate('modern');
+      syncQuickRequirementsToPrompt();
+    }
+
+    function syncQuickRequirementsToPrompt() {
+      const prod = document.getElementById('reqProductName')?.value?.trim() || '24/7 Expert Electrical Works';
+      const biz = document.getElementById('reqBusinessName')?.value?.trim() || 'MAKEYOUROWNAD.IN';
+      const regPrice = document.getElementById('reqRegularPrice')?.value?.trim() || '';
+      const salePrice = document.getElementById('reqSalePrice')?.value?.trim() || '';
+      const phone = document.getElementById('reqOfferPhone')?.value?.trim() || '';
+      const cat = document.getElementById('aiCategoryInput')?.value || 'Local Business';
+      const adType = document.getElementById('adTypeSelectInput')?.value || 'Social Media';
+      const adTone = document.getElementById('adToneSelectInput')?.value || 'Professional';
+
+      const badgeEl = document.getElementById('generatedAdTypeBadge');
+      if (badgeEl) badgeEl.textContent = `${adType} • ${adTone}`;
+
+      // Calculate discount percentage if both prices have numbers
+      const regNum = parseFloat(regPrice.replace(/[^0-9.]/g, ''));
+      const saleNum = parseFloat(salePrice.replace(/[^0-9.]/g, ''));
+      let priceDisplay = salePrice ? `Starting ${salePrice}` : (regPrice ? `Starting ${regPrice}` : 'Starting ₹199');
+      let stickerBadge = '24/7 SERVICE';
+      if (regNum && saleNum && regNum > saleNum) {
+        const pctOff = Math.round(((regNum - saleNum) / regNum) * 100);
+        priceDisplay = `Sale ${salePrice} (Was ${regPrice})`;
+        stickerBadge = `${pctOff}% OFF`;
+      }
+
+      document.getElementById('brandInput').value = biz.toUpperCase();
+      document.getElementById('headlineInput').value = prod.toUpperCase();
+      document.getElementById('priceInput').value = priceDisplay;
+      document.getElementById('badgeInput').value = stickerBadge;
+      if (phone) {
+        document.getElementById('ctaInput').value = phone.startsWith('http') ? 'Shop Online →' : `Call ${phone} →`;
+      }
+      renderAd();
     }
 
     function applyQuickTemplate(tpl) {
@@ -1585,9 +1737,20 @@
 
     async function generateWithGemini(autoPublishAfter = false) {
       const category = document.getElementById('aiCategoryInput').value;
+      const adType = document.getElementById('adTypeSelectInput')?.value || 'Social Media';
+      const adTone = document.getElementById('adToneSelectInput')?.value || 'Professional';
+      const prodName = document.getElementById('reqProductName')?.value?.trim() || '';
+      const brandName = document.getElementById('reqBusinessName')?.value?.trim() || '';
+      const regPrice = document.getElementById('reqRegularPrice')?.value?.trim() || '';
+      const salePrice = document.getElementById('reqSalePrice')?.value?.trim() || '';
+      const phoneOrUrl = document.getElementById('reqOfferPhone')?.value?.trim() || '';
       const userPrompt = document.getElementById('aiPromptInput').value.trim();
       const statusEl = document.getElementById('aiStatusText');
       const btn = document.getElementById('aiGenerateBtn');
+
+      if (generateVisualImageEnabled && !bgImage) {
+        autoLoadCategoryImage();
+      }
 
       if (!userPrompt) {
         statusEl.textContent = 'Please enter your ad requirements in the prompt box first.';
@@ -1616,18 +1779,18 @@
         ? '✨ Building Template & Auto-Posting to WhatsApp & Social Media...'
         : '✨ Building your template & social post from prompt...';
 
-      const systemInstruction = `You are an expert Indian & global digital advertising creative director. Given the user's requirements prompt and category (${category}), return ONLY valid JSON (no markdown backticks) with these exact keys:
+      const systemInstruction = `You are an expert Indian & global digital advertising creative director. Given the user's Product Name (${prodName}), Brand (${brandName}), Category (${category}), Tags (${customCategoryTags.join(', ')}), Regular Price (${regPrice}), Sale Price (${salePrice}), Contact/URL (${phoneOrUrl}), Ad Type (${adType}), and Ad Tone (${adTone}), return ONLY valid JSON (no markdown backticks) with these exact keys:
 {
-  "brand": "UPPERCASE BRAND OR BUSINESS NAME FROM PROMPT",
-  "headline": "SHORT PUNCHY HEADLINE (MAX 6 WORDS)",
+  "brand": "UPPERCASE BRAND NAME",
+  "headline": "SHORT PUNCHY HEADLINE IN ${adTone.toUpperCase()} TONE (MAX 6 WORDS)",
   "subhead": "Compelling 1-sentence offer details (max 18 words)",
-  "price": "Price or promo highlight in ₹ INR (e.g. Starting ₹199)",
-  "cta": "Action CTA with phone if provided (e.g. Call 6374676741 →)",
-  "badge": "Short sticker (e.g. 24/7 SERVICE or 50% OFF)",
-  "bg1": "#hexcolor1 (dark rich tone)",
+  "price": "Price or Sale Price highlight in ₹ INR (e.g. Sale ₹199 (Was ₹399))",
+  "cta": "Action CTA with phone/URL (e.g. Call 6374676741 →)",
+  "badge": "Short discount or service sticker (e.g. 50% OFF or 24/7 SERVICE)",
+  "bg1": "#hexcolor1 (dark rich tone matching ${adTone} tone)",
   "bg2": "#hexcolor2 (vibrant gradient pair)",
   "accent": "#hexcolor3 (high contrast bright accent)",
-  "caption": "Engaging social media post caption with emojis, contact details, and 6 trending hashtags"
+  "caption": "Complete ${adType} copy written in a ${adTone} tone with emojis, pricing, contact details, and 6 trending hashtags"
 }`;
 
       try {
