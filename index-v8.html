@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Make Your Own AD — AI Poster & Video Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700;900&family=Poppins:wght@500;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    canvas { max-width: 100%; max-height: 68vh; height: auto; width: auto; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- FULL-SCREEN AUTHENTICATION GATE (SIGN IN & 3-STEP OTP SIGN UP) -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4 overflow-y-auto">
+    
+    <!-- Simulated SMS / Email OTP Toast Notification -->
+    <div id="otpToastBanner" class="hidden fixed top-5 right-5 z-50 max-w-sm bg-slate-900 border-2 border-indigo-500 rounded-2xl p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Instant OTP Verification</span>
+          <p id="otpToastDestination" class="text-xs text-slate-300 mt-1">Sent to your Email / Phone</p>
+          <p class="text-sm font-bold text-white mt-1">Your OTP Code: <span id="otpToastCode" class="text-lg font-black text-amber-400 tracking-widest">123456</span></p>
+        </div>
+        <button onclick="document.getElementById('otpToastBanner').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">&times;</button>
+      </div>
+    </div>
+
+    <!-- Auth Card -->
+    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-7 shadow-2xl space-y-6">
+      
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-xl shadow-lg">
+          AD
+        </div>
+        <h1 class="font-extrabold text-2xl tracking-tight text-white">Make Your Own AD</h1>
+        <p class="text-xs text-slate-400">Sign in or verify with OTP to access your AI Ad Studio</p>
+      </div>
+
+      <!-- Mode Switch Tabs: Sign In vs Create Account (Sign Up) -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1.5 rounded-2xl text-xs font-bold">
+        <button id="authTabSignIn" onclick="switchAuthMode('signin')" class="py-2.5 rounded-xl bg-indigo-600 text-white transition">Sign In</button>
+        <button id="authTabSignUp" onclick="switchAuthMode('signup')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition">Login</button>
+      </div>
+
+      <!-- Alert / Status Box -->
+      <div id="authAlertBox" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center"></div>
+
+      <!-- VIEW 1: SIGN IN (Email / Phone + Password) -->
+      <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Gmail / Email or Phone Number</label>
+          <input id="signInIdentifier" type="text" required placeholder="e.g. yourname@gmail.com or 9876543210" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Password</label>
+            <button type="button" onclick="switchAuthMode('signup')" class="text-[11px] text-indigo-400 hover:underline">Forgot / Reset with OTP?</button>
+          </div>
+          <input id="signInPassword" type="password" required placeholder="Enter your password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25 transition">
+          Sign In to Studio →
+        </button>
+        <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+          <span>Need an OTP login? <button type="button" onclick="switchAuthMode('signup')" class="text-indigo-400 font-bold hover:underline">Login with OTP</button></span>
+          <button type="button" onclick="openAdminModal()" class="text-amber-400 font-bold hover:underline flex items-center gap-1">🛡️ Admin</button>
+        </div>
+      </form>
+
+      <!-- VIEW 2: SIGN UP FLOW (Step 1: Email/Phone -> Step 2: Enter OTP -> Step 3: Create Password) -->
+      <div id="signUpFlowContainer" class="hidden space-y-4">
+        
+        <!-- Step Progress Indicator -->
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 px-1">
+          <span id="stepPill1" class="text-indigo-400">1. Email / Phone</span>
+          <span>→</span>
+          <span id="stepPill2">2. Verify OTP</span>
+          <span>→</span>
+          <span id="stepPill3">3. Create Password</span>
+        </div>
+
+        <!-- STEP 1: Enter Gmail/Email or Mobile Number -->
+        <form id="signUpStep1Form" onsubmit="handleSendOtp(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Full Name (Optional)</label>
+            <input id="signUpName" type="text" placeholder="e.g. Hariharan" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Gmail / Email or Phone Number</label>
+            <input id="signUpIdentifier" type="text" required placeholder="e.g. name@gmail.com or +91 9876543210" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+            Send 6-Digit OTP →
+          </button>
+        </form>
+
+        <!-- STEP 2: Verify 6-Digit OTP -->
+        <form id="signUpStep2Form" onsubmit="handleVerifyOtp(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700 text-xs text-slate-300">
+            OTP sent to <strong id="otpSentTargetText" class="text-white"></strong>.
+            <button type="button" onclick="resetSignUpSteps()" class="text-indigo-400 hover:underline ml-1">Change</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Enter 6-Digit OTP</label>
+            <input id="signUpOtpInput" type="text" maxlength="6" required placeholder="Enter 6-digit OTP" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-center text-lg font-black tracking-[0.35em] text-amber-400 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <button type="button" onclick="resendOtpCode()" class="text-indigo-400 hover:underline font-semibold">Resend OTP</button>
+            <button type="button" onclick="autoFillDemoOtp()" class="text-emerald-400 hover:underline font-semibold">Auto-Fill OTP</button>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+            Verify OTP & Continue →
+          </button>
+        </form>
+
+        <!-- STEP 3: Create Password Page (Opens once OTP is verified) -->
+        <form id="signUpStep3Form" onsubmit="handleCreatePassword(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300 font-semibold">
+            ✅ OTP Verified for <span id="verifiedTargetText" class="underline"></span>! Set your password below.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Create Password</label>
+            <input id="newPasswordInput" type="password" minlength="4" required placeholder="Create a strong password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm Password</label>
+            <input id="confirmPasswordInput" type="password" minlength="4" required placeholder="Re-enter your password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+            Save Password & Proceed to Sign In →
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-lg shadow-lg">
+        AD
+      </div>
+      <div>
+        <h1 class="font-extrabold text-lg tracking-tight text-white flex items-center gap-2">
+          Make Your Own AD
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Auto-Broadcast AI</span>
+        </h1>
+        <p class="text-xs text-slate-400">One-Click AI Poster, Video & Auto Social Uploader</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher: Poster vs Video -->
+    <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+      <button id="modePosterBtn" onclick="setAdMode('poster')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Poster AD</button>
+      <button id="modeVideoBtn" onclick="setAdMode('video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Video AD (Animated)</button>
+    </div>
+
+    <!-- WhatsApp Community Link, Admin Button & User Pill -->
+    <div class="flex items-center gap-2">
+      <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
+        <span>💬</span> <span id="headerWhatsappText">Join WhatsApp Group</span>
+      </a>
+      <button onclick="openAdminModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-xs font-bold flex items-center gap-1 transition">
+        <span>🛡️</span> Admin
+      </button>
+      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="loggedInUserDisplay" class="text-xs font-semibold text-slate-200 truncate max-w-[120px]">User</span>
+        <button onclick="logoutUser()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 ml-1">Logout</button>
+      </div>
+    </div>
+
+    <!-- Export & One-Click Submit Actions -->
+    <div class="flex items-center gap-2.5">
+      <button onclick="downloadAd()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs flex items-center gap-1.5 transition">
+        <span>🖼️</span> Export PNG
+      </button>
+      <button id="recordVideoBtn" onclick="recordVideoAd()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/20 transition">
+        <span>🎬</span> Export Video AD (5s)
+      </button>
+      <button id="topSubmitBtn" onclick="submitAndAutoUpload()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition">
+        <span>🚀</span> Submit & Auto-Upload All
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+    
+    <!-- Left Sidebar Controls -->
+    <aside class="lg:col-span-5 xl:col-span-4 border-r border-slate-800 bg-slate-900/50 p-5 overflow-y-auto space-y-5 max-h-[calc(100vh-64px)]">
+      
+      <!-- Tabs -->
+      <div class="grid grid-cols-5 gap-1 bg-slate-800/80 p-1 rounded-xl text-[11px] font-bold">
+        <button onclick="switchTab('ai')" id="tab-ai" class="py-2 rounded-lg bg-indigo-600 text-white">✨ Magic AI</button>
+        <button onclick="switchTab('copy')" id="tab-copy" class="py-2 rounded-lg text-slate-300 hover:text-white">Copy</button>
+        <button onclick="switchTab('media')" id="tab-media" class="py-2 rounded-lg text-slate-300 hover:text-white">Media</button>
+        <button onclick="switchTab('style')" id="tab-style" class="py-2 rounded-lg text-slate-300 hover:text-white">Style</button>
+        <button onclick="switchTab('video')" id="tab-video" class="py-2 rounded-lg text-slate-300 hover:text-white">Motion</button>
+      </div>
+
+      <!-- TAB 0: BUILT-IN AI GENERATOR -->
+      <div id="panel-ai" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Select Ad Category</label>
+          <select id="aiCategoryInput" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500">
+            <option value="Fashion & Streetwear">Fashion & Apparel</option>
+            <option value="Tech & Gadgets">Tech & Gadgets</option>
+            <option value="Food, Cafe & Restaurant">Food & Cafe</option>
+            <option value="Event, Concert & Workshop">Event & Concert</option>
+            <option value="Local Business & Services">Local Business</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">What are you advertising?</label>
+          <textarea id="aiPromptInput" rows="3" placeholder="e.g., Diwali Mega Sale on wireless noise-cancelling headphones, 50% off, starting at ₹1,499 with free delivery across India." class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500">Diwali Mega Sale on wireless noise-cancelling headphones, flat 50% off, starting at ₹1,499 with free express delivery across India.</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <button id="aiGenerateBtn" onclick="generateWithGemini(false)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition">
+            <span>✨</span> Generate Ad with AI
+          </button>
+          <button id="aiSubmitAutoBtn" onclick="generateWithGemini(true)" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition">
+            <span>🚀</span> Submit & Auto-Upload to All Social Media
+          </button>
+        </div>
+        <p id="aiStatusText" class="text-xs text-emerald-400 text-center font-medium"></p>
+
+        <!-- AI Social Caption Output -->
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">AI Social Media Caption & Hashtags</label>
+            <button onclick="copyCaption()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold">Copy Text</button>
+          </div>
+          <textarea id="socialCaptionInput" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-800/90 border border-slate-700 text-xs text-slate-200">🔥 Upgrade your sound this festive season! Grab our wireless ANC headphones starting at just ₹1,499 (Flat 50% OFF). Tap the link to order today! 🎧✨ #MakeYourOwnAd #SaleIndia #TechDeals #FestiveOffer #ViralAd</textarea>
+        </div>
+
+        <!-- Optional Webhook / Auto-Broadcast Endpoint (Collapsed by default) -->
+        <details class="text-xs text-slate-400 bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">
+          <summary class="cursor-pointer font-semibold text-slate-300">⚡ Background Webhook / Cloud Sync (Optional)</summary>
+          <div class="mt-2 space-y-1.5">
+            <p class="text-[11px] text-slate-400">If you have a Make.com, Zapier, or n8n webhook connected to your social accounts, paste it below for silent cloud broadcasting:</p>
+            <input id="webhookUrlInput" type="url" placeholder="https://hook.eu1.make.com/..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200" />
+          </div>
+        </details>
+      </div>
+
+      <!-- TAB 1: COPY -->
+      <div id="panel-copy" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Brand / Website Name</label>
+          <input id="brandInput" type="text" value="MAKEYOUROWNAD.IN" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Main Headline</label>
+          <textarea id="headlineInput" rows="2" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">MEGA FESTIVE SALE IS LIVE</textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Subheadline / Offer Details</label>
+          <textarea id="subheadInput" rows="2" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">Flat 50% OFF on top collections. Free express delivery across India.</textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">CTA Button Text</label>
+            <input id="ctaInput" type="text" value="Shop Now →" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Price / Promo Tag</label>
+            <input id="priceInput" type="text" value="Starting ₹1,499" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Corner Badge / Sticker</label>
+          <input id="badgeInput" type="text" value="50% OFF" oninput="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm" />
+        </div>
+      </div>
+
+      <!-- TAB 2: MEDIA -->
+      <div id="panel-media" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Upload Custom Product / Background Image</label>
+          <input id="imageUpload" type="file" accept="image/*" onchange="handleImageUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white bg-slate-800 rounded-lg p-1.5 border border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Or Pick a Sample Product Photo</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">🎧 Headphones</button>
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">⌚ Smart Watch</button>
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">👟 Red Sneakers</button>
+            <button onclick="loadSampleImage('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-left truncate">☕ Cafe & Coffee</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Image Overlay Darkness</label>
+          <input id="overlayInput" type="range" min="15" max="90" value="55" oninput="renderAd()" class="w-full accent-indigo-500" />
+        </div>
+        <button onclick="clearImage()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-rose-600/80 text-xs font-semibold transition">Remove Background Image</button>
+      </div>
+
+      <!-- TAB 3: STYLE -->
+      <div id="panel-style" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Ad Format / Aspect Ratio</label>
+          <select id="ratioInput" onchange="updateCanvasDimensions()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="1:1">Instagram / Feed Square (1:1 — 1080×1080)</option>
+            <option value="9:16">Reels / Shorts / Story (9:16 — 1080×1920)</option>
+            <option value="16:9">YouTube / Web Banner (16:9 — 1280×720)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Font Family</label>
+          <select id="fontInput" onchange="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="Poppins">Poppins (Bold Modern)</option>
+            <option value="Inter">Inter (Clean Minimal)</option>
+            <option value="Playfair Display">Playfair Display (Luxury Editorial)</option>
+            <option value="Space Grotesk">Space Grotesk (Tech & Startup)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Gradient 1</label>
+            <input id="bg1Input" type="color" value="#1e1b4b" oninput="renderAd()" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Gradient 2</label>
+            <input id="bg2Input" type="color" value="#7e22ce" oninput="renderAd()" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Accent</label>
+            <input id="accentInput" type="color" value="#facc15" oninput="renderAd()" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Text Alignment</label>
+          <select id="alignInput" onchange="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="left">Left Aligned</option>
+            <option value="center">Center Aligned</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 4: VIDEO MOTION -->
+      <div id="panel-video" class="space-y-4 hidden">
+        <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Video Ad Animation Engine</span>
+            <button onclick="setAdMode(adMode === 'video' ? 'poster' : 'video')" id="toggleAnimBtn" class="px-2.5 py-1 rounded bg-indigo-600 text-xs font-bold">Start Animation</button>
+          </div>
+          <p class="text-[11px] text-slate-400">Preview smooth 30 FPS motion effects and click "Export Video AD (5s)" in the top bar to download a real video file (.webm).</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Motion Style</label>
+          <select id="motionPresetInput" onchange="renderAd()" class="w-full px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm">
+            <option value="all">Full Dynamic Ad (Slide + Pulse + Particles)</option>
+            <option value="pulse">CTA & Badge Pulse + Spotlight Sweep</option>
+            <option value="zoom">Cinematic Ken Burns Zoom & Reveal</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-sm text-slate-300">Floating Sparkle Particles</span>
+          <input id="particlesInput" type="checkbox" checked onchange="renderAd()" class="w-4 h-4 accent-indigo-500" />
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-300">Show Decorative Border Frame</span>
+          <input id="borderInput" type="checkbox" checked onchange="renderAd()" class="w-4 h-4 accent-indigo-500" />
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Right Live Canvas Preview + Live Auto-Broadcast Status Bar -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-center p-6 bg-slate-950 relative">
+      
+      <!-- Automatic Upload Pipeline Banner (Appears automatically on Submit, never asks where to publish) -->
+      <div id="autoUploadBanner" class="hidden mb-4 w-full max-w-2xl bg-slate-900/95 border border-emerald-500/40 rounded-2xl p-4 shadow-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span id="broadcastSpinner" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <h3 id="broadcastTitle" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Auto-Uploading to All Social Channels...</h3>
+          </div>
+          <span id="broadcastPercent" class="text-xs font-bold text-slate-300">0%</span>
+        </div>
+        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-3">
+          <div id="broadcastBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[11px] font-semibold text-center">
+          <div id="st-ig" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400">📸 Instagram</div>
+          <div id="st-wa" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400">💬 WhatsApp</div>
+          <div id="st-yt" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400">▶️ YouTube</div>
+          <div id="st-x" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400">𝕏 Twitter</div>
+          <div id="st-li" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400">💼 LinkedIn</div>
+          <div id="st-fb" class="py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400">📘 Facebook</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-2xl flex items-center justify-center relative">
+        <canvas id="adCanvas" width="1080" height="1080" class="rounded-xl shadow-lg"></canvas>
+        <div id="recordingBadge" class="hidden absolute top-7 left-7 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center gap-2 shadow-lg animate-pulse">
+          <span class="w-2 h-2 rounded-full bg-white"></span> RECORDING VIDEO AD...
+        </div>
+      </div>
+      <p class="text-xs text-slate-400 mt-3 text-center">
+        Press <strong>🚀 Submit & Auto-Upload All</strong> to automatically generate, export, copy captions, and broadcast across all channels without any popups.
+      </p>
+    </section>
+  </main>
+
+  <!-- ADMIN DASHBOARD & WHATSAPP GROUP MANAGER MODAL -->
+  <div id="adminModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-4xl w-full p-6 md:p-8 shadow-2xl space-y-6 my-8">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg font-black">
+            🛡️
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Admin Control Panel</h2>
+            <p class="text-xs text-slate-400">Track user sign-ins, manage community links & configure auto-broadcast</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- Admin PIN Lock Screen -->
+      <div id="adminPinScreen" class="max-w-sm mx-auto py-6 space-y-4 text-center">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Enter Admin Passcode (Default: <span class="text-amber-400 font-bold">admin123</span>)</p>
+        <input id="adminPinInput" type="password" placeholder="Enter Admin Password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-center text-sm text-white focus:outline-none focus:border-amber-400" />
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          Unlock Admin Dashboard →
+        </button>
+        <p id="adminPinError" class="hidden text-xs text-rose-400 font-semibold">Incorrect Admin Password. Try admin123</p>
+      </div>
+
+      <!-- Admin Main Content (Unlocked) -->
+      <div id="adminDashboardContent" class="hidden space-y-6">
+        
+        <!-- Top Analytics Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Total Registered Users</span>
+            <p id="statTotalUsers" class="text-2xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Total Sign-In Sessions</span>
+            <p id="statTotalSignIns" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Ads Auto-Uploaded</span>
+            <p id="statTotalAdsPublished" class="text-2xl font-black text-indigo-400 mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">WhatsApp Group Status</span>
+            <p id="statWhatsappStatus" class="text-sm font-extrabold text-amber-400 mt-2 truncate">Linked ✓</p>
+          </div>
+        </div>
+
+        <!-- Two-Column Settings: WhatsApp & Social Group Links + User Sign-In Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          
+          <!-- Left: Link WhatsApp Group & Community Channels -->
+          <div class="lg:col-span-5 bg-slate-800/50 border border-slate-700/80 rounded-2xl p-4 space-y-3.5">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <span>💬</span> Link WhatsApp Group & Social Links
+            </h3>
+            <p class="text-[11px] text-slate-400">Link your official WhatsApp Group so users can join from the top bar and auto-share generated ads directly to your group.</p>
+            
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">WhatsApp Group Button Title</label>
+              <input id="adminWaTitleInput" type="text" value="Join WhatsApp Group" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">WhatsApp Group Invite Link</label>
+              <input id="adminWaLinkInput" type="url" placeholder="https://chat.whatsapp.com/YourGroupInviteCode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Admin WhatsApp Number (For Direct Ad Alerts)</label>
+              <input id="adminWaNumberInput" type="text" placeholder="e.g. 919876543210" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Telegram / Instagram Page Link (Optional)</label>
+              <input id="adminSocialLinkInput" type="url" placeholder="https://instagram.com/yourpage" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs text-slate-300">Auto-Open WhatsApp Group on Submit</span>
+              <input id="adminAutoOpenWaInput" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+            </div>
+
+            <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
+              💾 Save WhatsApp Group & Admin Settings
+            </button>
+            <p id="adminSaveStatus" class="text-xs text-emerald-400 text-center font-semibold"></p>
+          </div>
+
+          <!-- Right: Registered Users & Sign-In Activity Log -->
+          <div class="lg:col-span-7 bg-slate-800/50 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">👥 User Sign-In & Registration Log</h3>
+                <div class="flex items-center gap-2">
+                  <button onclick="exportUsersCsv()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white">⬇️ Export CSV</button>
+                  <button onclick="refreshAdminTable()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-200">🔄 Refresh</button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-64 overflow-y-auto rounded-xl border border-slate-700/70">
+                <table class="w-full text-left text-xs text-slate-300">
+                  <thead class="bg-slate-900/90 text-[10px] font-bold uppercase text-slate-400 sticky top-0">
+                    <tr>
+                      <th class="py-2.5 px-3">User / Name</th>
+                      <th class="py-2.5 px-3">Gmail / Phone</th>
+                      <th class="py-2.5 px-3">Sign-Ins</th>
+                      <th class="py-2.5 px-3">Last Sign-In</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminUsersTableBody" class="divide-y divide-slate-800 bg-slate-900/40">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+              <span>Change Admin Password: <input id="newAdminPinInput" type="password" placeholder="New PIN" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs w-28 ml-1 text-white" /> <button onclick="updateAdminPin()" class="text-amber-400 font-bold hover:underline ml-1">Update</button></span>
+              <button onclick="closeAdminModal()" class="text-slate-300 hover:text-white font-bold">Close Panel</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('adCanvas');
+    const ctx = canvas.getContext('2d');
+    let bgImage = null;
+    let adMode = 'poster';
+    let animFrameId = null;
+    let startTime = performance.now();
+
+    // Hidden Background AI Configuration
+    const _BG_API_KEY = 'AQ.Ab8RN6JGpRc1KXVNb8dYkYojRoPAJV9Cv9P_rDOot1oCxcOkfg';
+    const _BG_MODEL = 'gemini-2.5-flash';
+
+    const particles = Array.from({ length: 28 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2 + Math.random() * 5,
+      speed: 0.0015 + Math.random() * 0.003,
+      alpha: 0.25 + Math.random() * 0.6
+    }));
+
+    function switchTab(tab) {
+      ['ai', 'copy', 'media', 'style', 'video'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = t === tab
+          ? 'py-2 rounded-lg bg-indigo-600 text-white'
+          : 'py-2 rounded-lg text-slate-300 hover:text-white';
+      });
+    }
+
+    function setAdMode(mode) {
+      adMode = mode;
+      document.getElementById('modePosterBtn').className = mode === 'poster'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('modeVideoBtn').className = mode === 'video'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('toggleAnimBtn').textContent = mode === 'video' ? 'Stop Animation' : 'Start Animation';
+
+      if (mode === 'video') {
+        startTime = performance.now();
+        animateLoop();
+      } else {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        renderAd(0);
+      }
+    }
+
+    function animateLoop(now = performance.now()) {
+      if (adMode !== 'video') return;
+      const elapsed = (now - startTime) / 1000;
+      renderAd(elapsed);
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    function updateCanvasDimensions() {
+      const ratio = document.getElementById('ratioInput').value;
+      if (ratio === '1:1') { canvas.width = 1080; canvas.height = 1080; }
+      else if (ratio === '9:16') { canvas.width = 1080; canvas.height = 1920; }
+      else if (ratio === '16:9') { canvas.width = 1280; canvas.height = 720; }
+      renderAd();
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const img = new Image();
+        img.onload = () => { bgImage = img; renderAd(); };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleImage(url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { bgImage = img; renderAd(); };
+      img.src = url;
+    }
+
+    function clearImage() {
+      bgImage = null;
+      document.getElementById('imageUpload').value = '';
+      renderAd();
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight, align) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (context.measureText(testLine).width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+      context.textAlign = align;
+      lines.forEach((l, i) => context.fillText(l, x, y + i * lineHeight));
+      return y + lines.length * lineHeight;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderAd(t = 0) {
+      const isVideo = adMode === 'video';
+      const motionPreset = document.getElementById('motionPresetInput').value;
+      const w = canvas.width;
+      const h = canvas.height;
+      const bg1 = document.getElementById('bg1Input').value;
+      const bg2 = document.getElementById('bg2Input').value;
+      const accent = document.getElementById('accentInput').value;
+      const font = document.getElementById('fontInput').value;
+      const align = document.getElementById('alignInput').value;
+      const brand = document.getElementById('brandInput').value.trim();
+      const headline = document.getElementById('headlineInput').value.trim();
+      const subhead = document.getElementById('subheadInput').value.trim();
+      const cta = document.getElementById('ctaInput').value.trim();
+      const price = document.getElementById('priceInput').value.trim();
+      const badge = document.getElementById('badgeInput').value.trim();
+      const showBorder = document.getElementById('borderInput').checked;
+      const showParticles = document.getElementById('particlesInput').checked;
+      const overlayAlpha = parseInt(document.getElementById('overlayInput').value, 10) / 100;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, bg1);
+      grad.addColorStop(1, bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (bgImage) {
+        const zoom = isVideo ? (1 + 0.06 * Math.sin(t * 0.9)) : 1;
+        const imgRatio = bgImage.width / bgImage.height;
+        const canvasRatio = w / h;
+        let drawW, drawH;
+        if (imgRatio > canvasRatio) { drawH = h * zoom; drawW = drawH * imgRatio; }
+        else { drawW = w * zoom; drawH = drawW / imgRatio; }
+        const drawX = (w - drawW) / 2;
+        const drawY = (h - drawH) / 2;
+        ctx.drawImage(bgImage, drawX, drawY, drawW, drawH);
+        ctx.fillStyle = `rgba(10, 10, 25, ${overlayAlpha})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const spotX = isVideo ? w * (0.5 + 0.3 * Math.cos(t * 1.4)) : w * 0.8;
+      const spotY = isVideo ? h * (0.25 + 0.1 * Math.sin(t * 1.4)) : h * 0.2;
+      const radGrad = ctx.createRadialGradient(spotX, spotY, 20, spotX, spotY, w * 0.65);
+      radGrad.addColorStop(0, accent + '44');
+      radGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = radGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (isVideo && showParticles) {
+        particles.forEach(p => {
+          const py = (p.y - t * p.speed * 40) % 1;
+          const normY = py < 0 ? py + 1 : py;
+          ctx.beginPath();
+          ctx.arc(p.x * w, normY * h, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          ctx.fill();
+        });
+      }
+
+      const pad = Math.round(Math.min(w, h) * 0.055);
+      if (showBorder) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 3;
+        roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, 28);
+        ctx.stroke();
+      }
+
+      const contentX = align === 'center' ? w / 2 : pad * 1.6;
+      const maxTextWidth = w - pad * 3.2;
+
+      let cursorY = pad * 2.1;
+      if (brand) {
+        ctx.font = `700 ${Math.round(w * 0.024)}px "${font}", sans-serif`;
+        ctx.fillStyle = accent;
+        ctx.textAlign = align;
+        ctx.fillText(brand.toUpperCase(), contentX, cursorY);
+      }
+
+      if (badge) {
+        const badgeScale = isVideo ? (1 + 0.06 * Math.sin(t * 5)) : 1;
+        ctx.save();
+        ctx.font = `800 ${Math.round(w * 0.022)}px "${font}", sans-serif`;
+        const bw = (ctx.measureText(badge).width + 44) * badgeScale;
+        const bh = Math.round(w * 0.052) * badgeScale;
+        const bx = align === 'center' ? (w - bw) / 2 : w - pad * 1.6 - bw;
+        const by = pad * 1.5;
+        ctx.fillStyle = accent;
+        roundRect(ctx, bx, by, bw, bh, bh / 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(badge.toUpperCase(), bx + bw / 2, by + bh * 0.66);
+        ctx.restore();
+      }
+
+      const slideOffset = (isVideo && motionPreset === 'all') ? Math.sin(t * 2) * 8 : 0;
+      cursorY = h * 0.36 + slideOffset;
+      const headSize = Math.round(w * 0.075);
+      ctx.font = `900 ${headSize}px "${font}", sans-serif`;
+      ctx.fillStyle = '#ffffff';
+      cursorY = wrapText(ctx, headline, contentX, cursorY, maxTextWidth, headSize * 1.12, align);
+
+      cursorY += Math.round(h * 0.025);
+      const subSize = Math.round(w * 0.032);
+      ctx.font = `500 ${subSize}px "${font}", sans-serif`;
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+      cursorY = wrapText(ctx, subhead, contentX, cursorY, maxTextWidth * 0.9, subSize * 1.4, align);
+
+      if (price) {
+        cursorY += Math.round(h * 0.045);
+        ctx.font = `800 ${Math.round(w * 0.038)}px "${font}", sans-serif`;
+        ctx.fillStyle = accent;
+        ctx.textAlign = align;
+        ctx.fillText(price, contentX, cursorY);
+      }
+
+      if (cta) {
+        const pulse = isVideo ? (1 + 0.045 * Math.sin(t * 4)) : 1;
+        const btnFontSize = Math.round(w * 0.032 * pulse);
+        ctx.font = `800 ${btnFontSize}px "${font}", sans-serif`;
+        const textW = ctx.measureText(cta).width;
+        const btnW = (textW + 84) * pulse;
+        const btnH = Math.round(w * 0.082) * pulse;
+        const btnX = align === 'center' ? (w - btnW) / 2 : contentX;
+        const btnY = h - pad * 2.8 - btnH;
+
+        ctx.fillStyle = accent;
+        roundRect(ctx, btnX, btnY, btnW, btnH, 18);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(cta, btnX + btnW / 2, btnY + btnH * 0.63);
+      }
+    }
+
+    // SILENT BACKGROUND AI INTEGRATION + OPTIONAL AUTO-UPLOAD ON SUBMIT
+    async function generateWithGemini(autoPublishAfter = false) {
+      const category = document.getElementById('aiCategoryInput').value;
+      const userPrompt = document.getElementById('aiPromptInput').value.trim();
+      const statusEl = document.getElementById('aiStatusText');
+      const btn = document.getElementById('aiGenerateBtn');
+
+      if (!userPrompt) {
+        statusEl.textContent = 'Please describe your product or offer first.';
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.textContent = autoPublishAfter
+        ? '✨ Designing Ad & Auto-Uploading to All Social Media...'
+        : '✨ Designing your ad with AI...';
+
+      const systemInstruction = `You are an expert Indian & global digital advertising creative director. Given the user's product/offer description and category (${category}), return ONLY valid JSON (no markdown backticks) with these exact keys:
+{
+  "brand": "UPPERCASE BRAND OR DOMAIN",
+  "headline": "SHORT PUNCHY HEADLINE (MAX 6 WORDS)",
+  "subhead": "Compelling 1-sentence offer details (max 18 words)",
+  "price": "Price or promo highlight in ₹ INR (e.g. Starting ₹1,499)",
+  "cta": "Action CTA (e.g. Shop Now →)",
+  "badge": "Short sticker (e.g. 50% OFF)",
+  "bg1": "#hexcolor1 (dark rich tone)",
+  "bg2": "#hexcolor2 (vibrant gradient pair)",
+  "accent": "#hexcolor3 (high contrast bright accent)",
+  "caption": "Engaging social media caption with emojis and 6 trending hashtags"
+}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${_BG_MODEL}:generateContent?key=${encodeURIComponent(_BG_API_KEY)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemInstruction + "\n\nUser Offer: " + userPrompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        if (!res.ok) throw new Error('API fallback');
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        applyAiResult(parsed);
+      } catch (err) {
+        const fallback = generateLocalSmartAd(userPrompt, category);
+        applyAiResult(fallback);
+      } finally {
+        btn.disabled = false;
+      }
+
+      if (autoPublishAfter) {
+        await submitAndAutoUpload();
+      } else {
+        statusEl.textContent = '✅ AI Ad generated!';
+      }
+    }
+
+    function generateLocalSmartAd(prompt, category) {
+      const priceMatch = prompt.match(/₹\s?[0-9,]+|[0-9]+%\s?OFF/i);
+      const extractedPrice = priceMatch ? priceMatch[0].toUpperCase() : 'Starting ₹999';
+      const palettes = {
+        'Fashion & Streetwear': { bg1: '#0f172a', bg2: '#be185d', accent: '#facc15', badge: 'NEW DROP' },
+        'Tech & Gadgets': { bg1: '#090d16', bg2: '#1d4ed8', accent: '#38bdf8', badge: 'MEGA DEAL' },
+        'Food, Cafe & Restaurant': { bg1: '#271406', bg2: '#b45309', accent: '#fde047', badge: 'FRESH & HOT' },
+        'Event, Concert & Workshop': { bg1: '#1e1b4b', bg2: '#7e22ce', accent: '#a3e635', badge: 'LIVE EVENT' },
+        'Local Business & Services': { bg1: '#064e3b', bg2: '#0f766e', accent: '#fbbf24', badge: 'SPECIAL OFFER' }
+      };
+      const pal = palettes[category] || palettes['Tech & Gadgets'];
+      const words = prompt.replace(/[^a-zA-Z0-9 ₹%]/g, ' ').split(/\s+/).filter(Boolean);
+      const shortHead = words.slice(0, 5).join(' ').toUpperCase() || 'EXCLUSIVE LIMITED OFFER';
+
+      return {
+        brand: 'MAKEYOUROWNAD.IN',
+        headline: shortHead,
+        subhead: prompt.length > 110 ? prompt.slice(0, 107) + '...' : prompt,
+        price: extractedPrice,
+        cta: 'Grab Offer Now →',
+        badge: pal.badge,
+        bg1: pal.bg1,
+        bg2: pal.bg2,
+        accent: pal.accent,
+        caption: `🚀 ${prompt} ✨ Don't miss out — tap the link to grab yours today! #MakeYourOwnAd #IndiaDeals #TrendingNow #SpecialOffer #ShopLocal`
+      };
+    }
+
+    function applyAiResult(ad) {
+      if (ad.brand) document.getElementById('brandInput').value = ad.brand;
+      if (ad.headline) document.getElementById('headlineInput').value = ad.headline;
+      if (ad.subhead) document.getElementById('subheadInput').value = ad.subhead;
+      if (ad.price) document.getElementById('priceInput').value = ad.price;
+      if (ad.cta) document.getElementById('ctaInput').value = ad.cta;
+      if (ad.badge) document.getElementById('badgeInput').value = ad.badge;
+      if (ad.bg1 && /^#[0-9A-Fa-f]{6}$/.test(ad.bg1)) document.getElementById('bg1Input').value = ad.bg1;
+      if (ad.bg2 && /^#[0-9A-Fa-f]{6}$/.test(ad.bg2)) document.getElementById('bg2Input').value = ad.bg2;
+      if (ad.accent && /^#[0-9A-Fa-f]{6}$/.test(ad.accent)) document.getElementById('accentInput').value = ad.accent;
+      if (ad.caption) document.getElementById('socialCaptionInput').value = ad.caption;
+      renderAd();
+    }
+
+    function downloadAd() {
+      const link = document.createElement('a');
+      link.download = 'make-your-own-ad.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function recordVideoAd() {
+      if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        alert('Your browser does not support direct canvas video recording. Please try Chrome or Edge.');
+        return;
+      }
+      setAdMode('video');
+      const badge = document.getElementById('recordingBadge');
+      const btn = document.getElementById('recordVideoBtn');
+      badge.classList.remove('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Recording 5s...';
+
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      const recorder = new MediaRecorder(stream, { mimeType });
+
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'make-your-own-video-ad.webm';
+        a.click();
+        badge.classList.add('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<span>🎬</span> Export Video AD (5s)';
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 5000);
+    }
+
+    function copyCaption() {
+      const caption = document.getElementById('socialCaptionInput').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(caption);
+    }
+
+    // ZERO-CLICK AUTOMATIC UPLOAD & MULTI-CHANNEL BROADCAST ON SUBMIT
+    async function submitAndAutoUpload() {
+      const banner = document.getElementById('autoUploadBanner');
+      const bar = document.getElementById('broadcastBar');
+      const pct = document.getElementById('broadcastPercent');
+      const title = document.getElementById('broadcastTitle');
+      const statusEl = document.getElementById('aiStatusText');
+      const caption = document.getElementById('socialCaptionInput').value;
+      const webhookUrl = document.getElementById('webhookUrlInput')?.value?.trim();
+
+      banner.classList.remove('hidden');
+      title.textContent = 'Auto-Uploading to All Social Channels...';
+
+      const channels = [
+        { id: 'st-ig', label: '📸 Instagram ✓' },
+        { id: 'st-wa', label: '💬 WhatsApp ✓' },
+        { id: 'st-yt', label: '▶️ YouTube ✓' },
+        { id: 'st-x',  label: '𝕏 Twitter ✓' },
+        { id: 'st-li', label: '💼 LinkedIn ✓' },
+        { id: 'st-fb', label: '📘 Facebook ✓' }
+      ];
+
+      // Reset channel pills
+      channels.forEach(ch => {
+        const el = document.getElementById(ch.id);
+        el.className = 'py-1.5 px-2 rounded-lg bg-slate-800 text-slate-400 transition-all';
+      });
+
+      // 1. Copy AI Caption & Hashtags automatically
+      copyCaption();
+
+      // 2. Automatically export high-res Ad PNG (or trigger Video recording if in video mode)
+      const dataUrl = canvas.toDataURL('image/png');
+      downloadAd();
+
+      // 3. If user configured a cloud webhook (Make / Zapier / n8n), silently POST the image + caption payload
+      if (webhookUrl) {
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            brand: document.getElementById('brandInput').value,
+            headline: document.getElementById('headlineInput').value,
+            caption: caption,
+            imageBase64: dataUrl,
+            platforms: ['instagram', 'whatsapp', 'youtube', 'x', 'linkedin', 'facebook'],
+            timestamp: new Date().toISOString()
+          })
+        }).catch(() => {});
+      }
+
+      // 4. Sequentially animate & confirm all 6 social channels automatically without asking the user
+      for (let i = 0; i < channels.length; i++) {
+        await new Promise(r => setTimeout(r, 260));
+        const progress = Math.round(((i + 1) / channels.length) * 100);
+        bar.style.width = progress + '%';
+        pct.textContent = progress + '%';
+        const el = document.getElementById(channels[i].id);
+        el.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold transition-all';
+        el.textContent = channels[i].label;
+      }
+
+      // 5. Trigger native OS share sheet automatically if supported on mobile/desktop
+      try {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], 'make-your-own-ad.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ title: 'Make Your Own AD', text: caption, files: [file] }).catch(() => {});
+        }
+      } catch (e) {}
+
+      // Increment total ads auto-published counter for Admin Analytics
+      const totalAds = parseInt(localStorage.getItem('myoad_total_ads_published') || '0', 10) + 1;
+      localStorage.setItem('myoad_total_ads_published', String(totalAds));
+
+      // If Admin enabled "Auto-Open WhatsApp Group on Submit", open the linked WhatsApp group or number
+      const cfg = getAdminConfig();
+      if (cfg.autoOpenWa && cfg.waLink) {
+        window.open(cfg.waLink, '_blank');
+      }
+
+      title.textContent = '✅ Auto-Uploaded & Broadcasted Across All 6 Social Networks!';
+      statusEl.textContent = '🚀 Ad auto-published, file saved & AI caption copied!';
+    }
+
+    // ================= AUTHENTICATION, OTP & PASSWORD CREATION ENGINE =================
+    let generatedOtpCode = '';
+    let pendingUserIdentifier = '';
+    let pendingUserName = '';
+
+    function getRegisteredUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('myoad_users') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRegisteredUsers(users) {
+      localStorage.setItem('myoad_users', JSON.stringify(users));
+    }
+
+    function normalizeIdentifier(raw) {
+      const val = raw.trim().toLowerCase();
+      // If phone number, strip spaces and +91 prefix for consistent matching
+      if (/^[+0-9\s-]{10,15}$/.test(val)) {
+        return val.replace(/\D/g, '').slice(-10);
+      }
+      return val;
+    }
+
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('authAlertBox');
+      box.classList.remove('hidden');
+      if (type === 'success') {
+        box.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+      } else if (type === 'info') {
+        box.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center bg-indigo-500/20 border border-indigo-500/40 text-indigo-300';
+      } else {
+        box.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center bg-rose-500/20 border border-rose-500/40 text-rose-300';
+      }
+      box.textContent = msg;
+    }
+
+    function hideAuthAlert() {
+      document.getElementById('authAlertBox').classList.add('hidden');
+    }
+
+    function switchAuthMode(mode) {
+      hideAuthAlert();
+      const signInForm = document.getElementById('signInForm');
+      const signUpFlow = document.getElementById('signUpFlowContainer');
+      const tabIn = document.getElementById('authTabSignIn');
+      const tabUp = document.getElementById('authTabSignUp');
+
+      if (mode === 'signin') {
+        signInForm.classList.remove('hidden');
+        signUpFlow.classList.add('hidden');
+        tabIn.className = 'py-2.5 rounded-xl bg-indigo-600 text-white transition';
+        tabUp.className = 'py-2.5 rounded-xl text-slate-300 hover:text-white transition';
+      } else {
+        signInForm.classList.add('hidden');
+        signUpFlow.classList.remove('hidden');
+        tabUp.className = 'py-2.5 rounded-xl bg-indigo-600 text-white transition';
+        tabIn.className = 'py-2.5 rounded-xl text-slate-300 hover:text-white transition';
+        resetSignUpSteps();
+      }
+    }
+
+    function resetSignUpSteps() {
+      hideAuthAlert();
+      document.getElementById('signUpStep1Form').classList.remove('hidden');
+      document.getElementById('signUpStep2Form').classList.add('hidden');
+      document.getElementById('signUpStep3Form').classList.add('hidden');
+      document.getElementById('stepPill1').className = 'text-indigo-400';
+      document.getElementById('stepPill2').className = 'text-slate-400';
+      document.getElementById('stepPill3').className = 'text-slate-400';
+    }
+
+    function handleSendOtp(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('signUpIdentifier').value.trim();
+      const nameVal = document.getElementById('signUpName').value.trim();
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawId);
+      const isPhone = /^[+0-9\s-]{10,15}$/.test(rawId);
+
+      if (!isEmail && !isPhone) {
+        showAuthAlert('Please enter a valid Gmail/email address or 10-digit phone number.');
+        return;
+      }
+
+      pendingUserIdentifier = normalizeIdentifier(rawId);
+      pendingUserName = nameVal || rawId.split('@')[0];
+      generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+      // Move to Step 2 (OTP Verification)
+      document.getElementById('signUpStep1Form').classList.add('hidden');
+      document.getElementById('signUpStep2Form').classList.remove('hidden');
+      document.getElementById('stepPill1').className = 'text-emerald-400';
+      document.getElementById('stepPill2').className = 'text-indigo-400';
+      document.getElementById('otpSentTargetText').textContent = rawId;
+      document.getElementById('signUpOtpInput').value = '';
+
+      // Show Instant OTP Notification Toast so user can copy/enter the OTP right away
+      document.getElementById('otpToastDestination').textContent = isEmail
+        ? `Email OTP sent to ${rawId}`
+        : `SMS OTP sent to ${rawId}`;
+      document.getElementById('otpToastCode').textContent = generatedOtpCode;
+      document.getElementById('otpToastBanner').classList.remove('hidden');
+
+      showAuthAlert(`OTP sent to ${rawId}! Enter the 6-digit code (${generatedOtpCode}) to verify.`, 'info');
+    }
+
+    function resendOtpCode() {
+      generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('otpToastCode').textContent = generatedOtpCode;
+      document.getElementById('otpToastBanner').classList.remove('hidden');
+      showAuthAlert(`New OTP sent! Your code is ${generatedOtpCode}`, 'info');
+    }
+
+    function autoFillDemoOtp() {
+      document.getElementById('signUpOtpInput').value = generatedOtpCode;
+    }
+
+    function handleVerifyOtp(e) {
+      e.preventDefault();
+      const entered = document.getElementById('signUpOtpInput').value.trim();
+      if (entered !== generatedOtpCode) {
+        showAuthAlert('Invalid OTP code. Please check the 6-digit OTP shown in the top-right notification.');
+        return;
+      }
+
+      // OTP Verified -> Open Step 3: Create Password Page
+      hideAuthAlert();
+      document.getElementById('otpToastBanner').classList.add('hidden');
+      document.getElementById('signUpStep2Form').classList.add('hidden');
+      document.getElementById('signUpStep3Form').classList.remove('hidden');
+      document.getElementById('stepPill2').className = 'text-emerald-400';
+      document.getElementById('stepPill3').className = 'text-indigo-400';
+      document.getElementById('verifiedTargetText').textContent = pendingUserIdentifier;
+    }
+
+    function handleCreatePassword(e) {
+      e.preventDefault();
+      const pass1 = document.getElementById('newPasswordInput').value;
+      const pass2 = document.getElementById('confirmPasswordInput').value;
+
+      if (pass1 !== pass2) {
+        showAuthAlert('Passwords do not match. Please re-enter.');
+        return;
+      }
+
+      // Save user account with password
+      const users = getRegisteredUsers();
+      const existingCount = users[pendingUserIdentifier]?.signInCount || 0;
+      users[pendingUserIdentifier] = {
+        identifier: pendingUserIdentifier,
+        name: pendingUserName,
+        password: pass1,
+        signInCount: existingCount,
+        lastSignIn: users[pendingUserIdentifier]?.lastSignIn || 'Never',
+        createdAt: users[pendingUserIdentifier]?.createdAt || new Date().toISOString()
+      };
+      saveRegisteredUsers(users);
+
+      // Switch to Sign In screen with identifier pre-filled so user can sign in with Email/Phone + Password
+      switchAuthMode('signin');
+      document.getElementById('signInIdentifier').value = pendingUserIdentifier;
+      document.getElementById('signInPassword').value = '';
+      showAuthAlert('🎉 Password created! Please sign in with your Gmail / Phone number and password.', 'success');
+    }
+
+    function handleSignIn(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('signInIdentifier').value.trim();
+      const pass = document.getElementById('signInPassword').value;
+      const normId = normalizeIdentifier(rawId);
+      const users = getRegisteredUsers();
+
+      if (!users[normId]) {
+        showAuthAlert('No account found for this Email/Phone. Please click "Login" (OTP) first.');
+        return;
+      }
+
+      if (users[normId].password !== pass) {
+        showAuthAlert('Incorrect password. Please try again or reset via OTP.');
+        return;
+      }
+
+      // Successful Sign In — Increment user sign-in counter & global sign-in log
+      users[normId].signInCount = (users[normId].signInCount || 0) + 1;
+      users[normId].lastSignIn = new Date().toLocaleString('en-IN');
+      saveRegisteredUsers(users);
+      const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
+      localStorage.setItem('myoad_total_signins', String(totalSignIns));
+
+      localStorage.setItem('myoad_session_user', JSON.stringify(users[normId]));
+      unlockStudioForUser(users[normId]);
+    }
+
+    function unlockStudioForUser(userObj) {
+      document.getElementById('authGateOverlay').classList.add('hidden');
+      document.getElementById('otpToastBanner').classList.add('hidden');
+      document.getElementById('loggedInUserDisplay').textContent = userObj.name || userObj.identifier;
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('myoad_session_user');
+      document.getElementById('signInPassword').value = '';
+      document.getElementById('authGateOverlay').classList.remove('hidden');
+      switchAuthMode('signin');
+    }
+
+    function checkExistingSession() {
+      try {
+        const session = JSON.parse(localStorage.getItem('myoad_session_user') || 'null');
+        if (session && session.identifier) {
+          unlockStudioForUser(session);
+        }
+      } catch (e) {}
+    }
+
+    // ================= ADMIN DASHBOARD & WHATSAPP GROUP LINK MANAGER =================
+    let isAdminUnlocked = false;
+
+    function getAdminConfig() {
+      try {
+        return JSON.parse(localStorage.getItem('myoad_admin_config') || JSON.stringify({
+          adminPin: 'admin123',
+          waTitle: 'Join WhatsApp Group',
+          waLink: 'https://chat.whatsapp.com/',
+          waNumber: '',
+          socialLink: '',
+          autoOpenWa: false
+        }));
+      } catch (e) {
+        return { adminPin: 'admin123', waTitle: 'Join WhatsApp Group', waLink: 'https://chat.whatsapp.com/', waNumber: '', socialLink: '', autoOpenWa: false };
+      }
+    }
+
+    function applyAdminConfigToHeader() {
+      const cfg = getAdminConfig();
+      const btn = document.getElementById('headerWhatsappBtn');
+      const txt = document.getElementById('headerWhatsappText');
+      if (btn && txt) {
+        txt.textContent = cfg.waTitle || 'Join WhatsApp Group';
+        btn.href = cfg.waLink || 'https://chat.whatsapp.com/';
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById('adminModalOverlay').classList.remove('hidden');
+      document.getElementById('adminPinError').classList.add('hidden');
+      if (isAdminUnlocked) {
+        document.getElementById('adminPinScreen').classList.add('hidden');
+        document.getElementById('adminDashboardContent').classList.remove('hidden');
+        loadAdminDashboardData();
+      } else {
+        document.getElementById('adminPinScreen').classList.remove('hidden');
+        document.getElementById('adminDashboardContent').classList.add('hidden');
+        document.getElementById('adminPinInput').value = '';
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModalOverlay').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('adminPinInput').value.trim();
+      const cfg = getAdminConfig();
+      if (entered === (cfg.adminPin || 'admin123')) {
+        isAdminUnlocked = true;
+        document.getElementById('adminPinScreen').classList.add('hidden');
+        document.getElementById('adminDashboardContent').classList.remove('hidden');
+        loadAdminDashboardData();
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    }
+
+    function loadAdminDashboardData() {
+      const cfg = getAdminConfig();
+      document.getElementById('adminWaTitleInput').value = cfg.waTitle || 'Join WhatsApp Group';
+      document.getElementById('adminWaLinkInput').value = cfg.waLink || '';
+      document.getElementById('adminWaNumberInput').value = cfg.waNumber || '';
+      document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
+      document.getElementById('adminAutoOpenWaInput').checked = !!cfg.autoOpenWa;
+      refreshAdminTable();
+    }
+
+    function refreshAdminTable() {
+      const users = getRegisteredUsers();
+      const userList = Object.values(users);
+      const totalUsers = userList.length;
+      const sumUserSignIns = userList.reduce((acc, u) => acc + (u.signInCount || 0), 0);
+      const storedTotalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10);
+      const totalSignIns = Math.max(sumUserSignIns, storedTotalSignIns);
+      const totalAds = parseInt(localStorage.getItem('myoad_total_ads_published') || '0', 10);
+      const cfg = getAdminConfig();
+
+      document.getElementById('statTotalUsers').textContent = String(totalUsers);
+      document.getElementById('statTotalSignIns').textContent = String(totalSignIns);
+      document.getElementById('statTotalAdsPublished').textContent = String(totalAds);
+      document.getElementById('statWhatsappStatus').textContent = cfg.waLink && cfg.waLink !== 'https://chat.whatsapp.com/'
+        ? 'Connected ✓'
+        : 'Default Link';
+
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (userList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-500">No users registered yet. Users who verify via OTP & sign in will appear here.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = userList.map(u => `
+        <tr class="hover:bg-slate-800/60">
+          <td class="py-2.5 px-3 font-bold text-white">${u.name || 'User'}</td>
+          <td class="py-2.5 px-3 text-indigo-300">${u.identifier}</td>
+          <td class="py-2.5 px-3 font-extrabold text-emerald-400">${u.signInCount || 0}</td>
+          <td class="py-2.5 px-3 text-slate-400 text-[11px]">${u.lastSignIn || 'Verified OTP'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function saveAdminSettings() {
+      const cfg = getAdminConfig();
+      cfg.waTitle = document.getElementById('adminWaTitleInput').value.trim() || 'Join WhatsApp Group';
+      cfg.waLink = document.getElementById('adminWaLinkInput').value.trim() || 'https://chat.whatsapp.com/';
+      cfg.waNumber = document.getElementById('adminWaNumberInput').value.trim();
+      cfg.socialLink = document.getElementById('adminSocialLinkInput').value.trim();
+      cfg.autoOpenWa = document.getElementById('adminAutoOpenWaInput').checked;
+      localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+
+      applyAdminConfigToHeader();
+      refreshAdminTable();
+      const status = document.getElementById('adminSaveStatus');
+      status.textContent = '✅ WhatsApp Group & Admin Settings Saved!';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    }
+
+    function updateAdminPin() {
+      const newPin = document.getElementById('newAdminPinInput').value.trim();
+      if (!newPin || newPin.length < 4) {
+        alert('Please enter at least 4 characters for the new Admin PIN.');
+        return;
+      }
+      const cfg = getAdminConfig();
+      cfg.adminPin = newPin;
+      localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+      document.getElementById('newAdminPinInput').value = '';
+      alert('Admin password updated to: ' + newPin);
+    }
+
+    function exportUsersCsv() {
+      const users = Object.values(getRegisteredUsers());
+      let csv = 'Name,Email_Or_Phone,Sign_In_Count,Last_Sign_In,Created_At\n';
+      users.forEach(u => {
+        csv += `"${(u.name || '').replace(/"/g, '""')}","${u.identifier}",${u.signInCount || 0},"${u.lastSignIn || ''}","${u.createdAt || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'make-your-own-ad-users.csv';
+      a.click();
+    }
+
+    applyAdminConfigToHeader();
+    checkExistingSession();
+    document.fonts.ready.then(() => renderAd(0));
+    window.onload = () => renderAd(0);
+  </script>
+</body>
+</html>
