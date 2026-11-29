@@ -43,7 +43,7 @@
       <!-- Mode Switch Tabs: Sign In vs Create Account (Sign Up) -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1.5 rounded-2xl text-xs font-bold">
         <button id="authTabSignIn" onclick="switchAuthMode('signin')" class="py-2.5 rounded-xl bg-indigo-600 text-white transition">Sign In</button>
-        <button id="authTabSignUp" onclick="switchAuthMode('signup')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition">Create Account (OTP)</button>
+        <button id="authTabSignUp" onclick="switchAuthMode('signup')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition">Login</button>
       </div>
 
       <!-- Alert / Status Box -->
@@ -65,8 +65,8 @@
         <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25 transition">
           Sign In to Studio →
         </button>
-        <p class="text-xs text-center text-slate-400">
-          New user? <button type="button" onclick="switchAuthMode('signup')" class="text-indigo-400 font-bold hover:underline">Sign up with OTP</button>
+        <p class="text-xs text-center text-slate-400 pt-1">
+          Need an OTP login? <button type="button" onclick="switchAuthMode('signup')" class="text-indigo-400 font-bold hover:underline">Login with OTP</button>
         </p>
       </form>
 
@@ -160,11 +160,19 @@
       <button id="modeVideoBtn" onclick="setAdMode('video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Video AD (Animated)</button>
     </div>
 
-    <!-- Logged-In User Pill & Logout -->
-    <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
-      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span id="loggedInUserDisplay" class="text-xs font-semibold text-slate-200 truncate max-w-[140px]">User</span>
-      <button onclick="logoutUser()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 ml-1">Logout</button>
+    <!-- WhatsApp Community Link, Admin Button & User Pill -->
+    <div class="flex items-center gap-2">
+      <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
+        <span>💬</span> <span id="headerWhatsappText">Join WhatsApp Group</span>
+      </a>
+      <button id="headerAdminBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-xs font-bold flex items-center gap-1 transition">
+        <span>🛡️</span> Admin Panel
+      </button>
+      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="loggedInUserDisplay" class="text-xs font-semibold text-slate-200 truncate max-w-[120px]">User</span>
+        <button onclick="logoutUser()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 ml-1">Logout</button>
+      </div>
     </div>
 
     <!-- Export & One-Click Submit Actions -->
@@ -402,6 +410,133 @@
       </p>
     </section>
   </main>
+
+  <!-- ADMIN DASHBOARD & WHATSAPP GROUP MANAGER MODAL -->
+  <div id="adminModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-4xl w-full p-6 md:p-8 shadow-2xl space-y-6 my-8">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg font-black">
+            🛡️
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Admin Control Panel</h2>
+            <p class="text-xs text-slate-400">Track user sign-ins, manage community links & configure auto-broadcast</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- Admin PIN Lock Screen -->
+      <div id="adminPinScreen" class="max-w-sm mx-auto py-6 space-y-4 text-center">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Enter Admin Passcode (Default: <span class="text-amber-400 font-bold">admin123</span>)</p>
+        <input id="adminPinInput" type="password" placeholder="Enter Admin Password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-center text-sm text-white focus:outline-none focus:border-amber-400" />
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+          Unlock Admin Dashboard →
+        </button>
+        <p id="adminPinError" class="hidden text-xs text-rose-400 font-semibold">Incorrect Admin Password. Try admin123</p>
+      </div>
+
+      <!-- Admin Main Content (Unlocked) -->
+      <div id="adminDashboardContent" class="hidden space-y-6">
+        
+        <!-- Top Analytics Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Total Registered Users</span>
+            <p id="statTotalUsers" class="text-2xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Total Sign-In Sessions</span>
+            <p id="statTotalSignIns" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">Ads Auto-Uploaded</span>
+            <p id="statTotalAdsPublished" class="text-2xl font-black text-indigo-400 mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700">
+            <span class="text-[11px] font-bold uppercase text-slate-400">WhatsApp Group Status</span>
+            <p id="statWhatsappStatus" class="text-sm font-extrabold text-amber-400 mt-2 truncate">Linked ✓</p>
+          </div>
+        </div>
+
+        <!-- Two-Column Settings: WhatsApp & Social Group Links + User Sign-In Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          
+          <!-- Left: Link WhatsApp Group & Community Channels -->
+          <div class="lg:col-span-5 bg-slate-800/50 border border-slate-700/80 rounded-2xl p-4 space-y-3.5">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <span>💬</span> Link WhatsApp Group & Social Links
+            </h3>
+            <p class="text-[11px] text-slate-400">Link your official WhatsApp Group so users can join from the top bar and auto-share generated ads directly to your group.</p>
+            
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">WhatsApp Group Button Title</label>
+              <input id="adminWaTitleInput" type="text" value="Join WhatsApp Group" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">WhatsApp Group Invite Link</label>
+              <input id="adminWaLinkInput" type="url" placeholder="https://chat.whatsapp.com/YourGroupInviteCode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Admin WhatsApp Number (For Direct Ad Alerts)</label>
+              <input id="adminWaNumberInput" type="text" placeholder="e.g. 919876543210" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Telegram / Instagram Page Link (Optional)</label>
+              <input id="adminSocialLinkInput" type="url" placeholder="https://instagram.com/yourpage" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs text-slate-300">Auto-Open WhatsApp Group on Submit</span>
+              <input id="adminAutoOpenWaInput" type="checkbox" class="w-4 h-4 accent-emerald-500" />
+            </div>
+
+            <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition">
+              💾 Save WhatsApp Group & Admin Settings
+            </button>
+            <p id="adminSaveStatus" class="text-xs text-emerald-400 text-center font-semibold"></p>
+          </div>
+
+          <!-- Right: Registered Users & Sign-In Activity Log -->
+          <div class="lg:col-span-7 bg-slate-800/50 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">👥 User Sign-In & Registration Log</h3>
+                <div class="flex items-center gap-2">
+                  <button onclick="exportUsersCsv()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white">⬇️ Export CSV</button>
+                  <button onclick="refreshAdminTable()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-200">🔄 Refresh</button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-64 overflow-y-auto rounded-xl border border-slate-700/70">
+                <table class="w-full text-left text-xs text-slate-300">
+                  <thead class="bg-slate-900/90 text-[10px] font-bold uppercase text-slate-400 sticky top-0">
+                    <tr>
+                      <th class="py-2.5 px-3">User / Name</th>
+                      <th class="py-2.5 px-3">Gmail / Phone</th>
+                      <th class="py-2.5 px-3">Sign-Ins</th>
+                      <th class="py-2.5 px-3">Last Sign-In</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminUsersTableBody" class="divide-y divide-slate-800 bg-slate-900/40">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+              <span>Change Admin Password: <input id="newAdminPinInput" type="password" placeholder="New PIN" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs w-28 ml-1 text-white" /> <button onclick="updateAdminPin()" class="text-amber-400 font-bold hover:underline ml-1">Update</button></span>
+              <button onclick="closeAdminModal()" class="text-slate-300 hover:text-white font-bold">Close Panel</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
 
   <script>
     const canvas = document.getElementById('adCanvas');
@@ -880,6 +1015,16 @@
         }
       } catch (e) {}
 
+      // Increment total ads auto-published counter for Admin Analytics
+      const totalAds = parseInt(localStorage.getItem('myoad_total_ads_published') || '0', 10) + 1;
+      localStorage.setItem('myoad_total_ads_published', String(totalAds));
+
+      // If Admin enabled "Auto-Open WhatsApp Group on Submit", open the linked WhatsApp group or number
+      const cfg = getAdminConfig();
+      if (cfg.autoOpenWa && cfg.waLink) {
+        window.open(cfg.waLink, '_blank');
+      }
+
       title.textContent = '✅ Auto-Uploaded & Broadcasted Across All 6 Social Networks!';
       statusEl.textContent = '🚀 Ad auto-published, file saved & AI caption copied!';
     }
@@ -1033,11 +1178,14 @@
 
       // Save user account with password
       const users = getRegisteredUsers();
+      const existingCount = users[pendingUserIdentifier]?.signInCount || 0;
       users[pendingUserIdentifier] = {
         identifier: pendingUserIdentifier,
         name: pendingUserName,
         password: pass1,
-        createdAt: new Date().toISOString()
+        signInCount: existingCount,
+        lastSignIn: users[pendingUserIdentifier]?.lastSignIn || 'Never',
+        createdAt: users[pendingUserIdentifier]?.createdAt || new Date().toISOString()
       };
       saveRegisteredUsers(users);
 
@@ -1048,6 +1196,9 @@
       showAuthAlert('🎉 Password created! Please sign in with your Gmail / Phone number and password.', 'success');
     }
 
+    const ADMIN_EMAIL = 'nvhariharan09@gmail.com';
+    const ADMIN_PASS = 'hariharan09';
+
     function handleSignIn(e) {
       e.preventDefault();
       const rawId = document.getElementById('signInIdentifier').value.trim();
@@ -1055,8 +1206,35 @@
       const normId = normalizeIdentifier(rawId);
       const users = getRegisteredUsers();
 
+      // Check if Admin credentials were entered on the Sign In page
+      if (normId === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        isAdminUnlocked = true;
+        const adminObj = {
+          identifier: ADMIN_EMAIL,
+          name: 'Admin (Hariharan)',
+          isAdmin: true,
+          signInCount: (users[ADMIN_EMAIL]?.signInCount || 0) + 1,
+          lastSignIn: new Date().toLocaleString('en-IN')
+        };
+        users[ADMIN_EMAIL] = {
+          ...(users[ADMIN_EMAIL] || {}),
+          ...adminObj,
+          password: ADMIN_PASS,
+          createdAt: users[ADMIN_EMAIL]?.createdAt || new Date().toISOString()
+        };
+        saveRegisteredUsers(users);
+
+        const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
+        localStorage.setItem('myoad_total_signins', String(totalSignIns));
+
+        localStorage.setItem('myoad_session_user', JSON.stringify(adminObj));
+        unlockStudioForUser(adminObj);
+        openAdminModal();
+        return;
+      }
+
       if (!users[normId]) {
-        showAuthAlert('No account found for this Email/Phone. Please click "Create Account (OTP)" first.');
+        showAuthAlert('No account found for this Email/Phone. Please click "Login" (OTP) first.');
         return;
       }
 
@@ -1065,7 +1243,13 @@
         return;
       }
 
-      // Successful Sign In
+      // Successful Sign In — Increment user sign-in counter & global sign-in log
+      users[normId].signInCount = (users[normId].signInCount || 0) + 1;
+      users[normId].lastSignIn = new Date().toLocaleString('en-IN');
+      saveRegisteredUsers(users);
+      const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
+      localStorage.setItem('myoad_total_signins', String(totalSignIns));
+
       localStorage.setItem('myoad_session_user', JSON.stringify(users[normId]));
       unlockStudioForUser(users[normId]);
     }
@@ -1074,10 +1258,22 @@
       document.getElementById('authGateOverlay').classList.add('hidden');
       document.getElementById('otpToastBanner').classList.add('hidden');
       document.getElementById('loggedInUserDisplay').textContent = userObj.name || userObj.identifier;
+      const adminBtn = document.getElementById('headerAdminBtn');
+      if (userObj.isAdmin || userObj.identifier === ADMIN_EMAIL) {
+        isAdminUnlocked = true;
+        if (adminBtn) adminBtn.classList.remove('hidden');
+      } else {
+        isAdminUnlocked = false;
+        if (adminBtn) adminBtn.classList.add('hidden');
+      }
     }
 
     function logoutUser() {
       localStorage.removeItem('myoad_session_user');
+      isAdminUnlocked = false;
+      const adminBtn = document.getElementById('headerAdminBtn');
+      if (adminBtn) adminBtn.classList.add('hidden');
+      closeAdminModal();
       document.getElementById('signInPassword').value = '';
       document.getElementById('authGateOverlay').classList.remove('hidden');
       switchAuthMode('signin');
@@ -1092,6 +1288,146 @@
       } catch (e) {}
     }
 
+    // ================= ADMIN DASHBOARD & WHATSAPP GROUP LINK MANAGER =================
+    let isAdminUnlocked = false;
+
+    function getAdminConfig() {
+      try {
+        return JSON.parse(localStorage.getItem('myoad_admin_config') || JSON.stringify({
+          adminPin: 'admin123',
+          waTitle: 'Join WhatsApp Group',
+          waLink: 'https://chat.whatsapp.com/',
+          waNumber: '',
+          socialLink: '',
+          autoOpenWa: false
+        }));
+      } catch (e) {
+        return { adminPin: 'admin123', waTitle: 'Join WhatsApp Group', waLink: 'https://chat.whatsapp.com/', waNumber: '', socialLink: '', autoOpenWa: false };
+      }
+    }
+
+    function applyAdminConfigToHeader() {
+      const cfg = getAdminConfig();
+      const btn = document.getElementById('headerWhatsappBtn');
+      const txt = document.getElementById('headerWhatsappText');
+      if (btn && txt) {
+        txt.textContent = cfg.waTitle || 'Join WhatsApp Group';
+        btn.href = cfg.waLink || 'https://chat.whatsapp.com/';
+      }
+    }
+
+    function openAdminModal() {
+      if (!isAdminUnlocked) return;
+      document.getElementById('adminModalOverlay').classList.remove('hidden');
+      document.getElementById('adminPinScreen').classList.add('hidden');
+      document.getElementById('adminDashboardContent').classList.remove('hidden');
+      loadAdminDashboardData();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModalOverlay').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('adminPinInput').value.trim();
+      const cfg = getAdminConfig();
+      if (entered === (cfg.adminPin || 'admin123')) {
+        isAdminUnlocked = true;
+        document.getElementById('adminPinScreen').classList.add('hidden');
+        document.getElementById('adminDashboardContent').classList.remove('hidden');
+        loadAdminDashboardData();
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    }
+
+    function loadAdminDashboardData() {
+      const cfg = getAdminConfig();
+      document.getElementById('adminWaTitleInput').value = cfg.waTitle || 'Join WhatsApp Group';
+      document.getElementById('adminWaLinkInput').value = cfg.waLink || '';
+      document.getElementById('adminWaNumberInput').value = cfg.waNumber || '';
+      document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
+      document.getElementById('adminAutoOpenWaInput').checked = !!cfg.autoOpenWa;
+      refreshAdminTable();
+    }
+
+    function refreshAdminTable() {
+      const users = getRegisteredUsers();
+      const userList = Object.values(users);
+      const totalUsers = userList.length;
+      const sumUserSignIns = userList.reduce((acc, u) => acc + (u.signInCount || 0), 0);
+      const storedTotalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10);
+      const totalSignIns = Math.max(sumUserSignIns, storedTotalSignIns);
+      const totalAds = parseInt(localStorage.getItem('myoad_total_ads_published') || '0', 10);
+      const cfg = getAdminConfig();
+
+      document.getElementById('statTotalUsers').textContent = String(totalUsers);
+      document.getElementById('statTotalSignIns').textContent = String(totalSignIns);
+      document.getElementById('statTotalAdsPublished').textContent = String(totalAds);
+      document.getElementById('statWhatsappStatus').textContent = cfg.waLink && cfg.waLink !== 'https://chat.whatsapp.com/'
+        ? 'Connected ✓'
+        : 'Default Link';
+
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (userList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-500">No users registered yet. Users who verify via OTP & sign in will appear here.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = userList.map(u => `
+        <tr class="hover:bg-slate-800/60">
+          <td class="py-2.5 px-3 font-bold text-white">${u.name || 'User'}</td>
+          <td class="py-2.5 px-3 text-indigo-300">${u.identifier}</td>
+          <td class="py-2.5 px-3 font-extrabold text-emerald-400">${u.signInCount || 0}</td>
+          <td class="py-2.5 px-3 text-slate-400 text-[11px]">${u.lastSignIn || 'Verified OTP'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function saveAdminSettings() {
+      const cfg = getAdminConfig();
+      cfg.waTitle = document.getElementById('adminWaTitleInput').value.trim() || 'Join WhatsApp Group';
+      cfg.waLink = document.getElementById('adminWaLinkInput').value.trim() || 'https://chat.whatsapp.com/';
+      cfg.waNumber = document.getElementById('adminWaNumberInput').value.trim();
+      cfg.socialLink = document.getElementById('adminSocialLinkInput').value.trim();
+      cfg.autoOpenWa = document.getElementById('adminAutoOpenWaInput').checked;
+      localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+
+      applyAdminConfigToHeader();
+      refreshAdminTable();
+      const status = document.getElementById('adminSaveStatus');
+      status.textContent = '✅ WhatsApp Group & Admin Settings Saved!';
+      setTimeout(() => { status.textContent = ''; }, 3000);
+    }
+
+    function updateAdminPin() {
+      const newPin = document.getElementById('newAdminPinInput').value.trim();
+      if (!newPin || newPin.length < 4) {
+        alert('Please enter at least 4 characters for the new Admin PIN.');
+        return;
+      }
+      const cfg = getAdminConfig();
+      cfg.adminPin = newPin;
+      localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+      document.getElementById('newAdminPinInput').value = '';
+      alert('Admin password updated to: ' + newPin);
+    }
+
+    function exportUsersCsv() {
+      const users = Object.values(getRegisteredUsers());
+      let csv = 'Name,Email_Or_Phone,Sign_In_Count,Last_Sign_In,Created_At\n';
+      users.forEach(u => {
+        csv += `"${(u.name || '').replace(/"/g, '""')}","${u.identifier}",${u.signInCount || 0},"${u.lastSignIn || ''}","${u.createdAt || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'make-your-own-ad-users.csv';
+      a.click();
+    }
+
+    applyAdminConfigToHeader();
     checkExistingSession();
     document.fonts.ready.then(() => renderAd(0));
     window.onload = () => renderAd(0);
