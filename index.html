@@ -428,12 +428,12 @@
           </div>
 
           <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">5. Template Layout Style (Auto-selected from prompt or tap below)</label>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">5. Visual Style & Template Layout (v0 AI Ad Creator Styles)</label>
             <div class="grid grid-cols-4 gap-1.5 text-[10px] font-bold">
-              <button type="button" onclick="applyQuickTemplate('modern')" id="tpl-modern" class="py-1.5 px-2 rounded-lg bg-indigo-600 text-white border border-indigo-400">Modern</button>
-              <button type="button" onclick="applyQuickTemplate('bold')" id="tpl-bold" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Bold Sale</button>
-              <button type="button" onclick="applyQuickTemplate('luxury')" id="tpl-luxury" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Luxury</button>
-              <button type="button" onclick="applyQuickTemplate('minimal')" id="tpl-minimal" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Minimal</button>
+              <button type="button" onclick="applyQuickTemplate('modern')" id="tpl-modern" class="py-1.5 px-2 rounded-lg bg-indigo-600 text-white border border-indigo-400">Cinematic</button>
+              <button type="button" onclick="applyQuickTemplate('bold')" id="tpl-bold" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Bold Neon</button>
+              <button type="button" onclick="applyQuickTemplate('luxury')" id="tpl-luxury" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Editorial</button>
+              <button type="button" onclick="applyQuickTemplate('minimal')" id="tpl-minimal" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Studio Clean</button>
             </div>
           </div>
 
@@ -664,41 +664,65 @@
         </div>
       </div>
 
-      <!-- TAB 4: AI VIDEO GENERATOR STUDIO -->
+      <!-- TAB 4: AI VIDEO GENERATOR STUDIO (V0 AI AD CREATOR 8-SECOND STORYBOARD) -->
       <div id="panel-video" class="space-y-4 hidden">
         <div class="p-3.5 rounded-2xl bg-gradient-to-br from-rose-950/60 via-slate-900 to-indigo-950/60 border border-rose-500/40 space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">AI Video Studio</span>
-              <h4 class="text-xs font-extrabold text-white mt-1">Multi-Scene AI Video Generator</h4>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">v0 AI Ad Creator Engine</span>
+              <h4 class="text-xs font-extrabold text-white mt-1">8-Second AI Video Ad & Storyboard</h4>
             </div>
             <button onclick="setAdMode(adMode === 'video' ? 'poster' : 'video')" id="toggleAnimBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow">Start Preview</button>
           </div>
-          <p class="text-[11px] text-slate-300">Generates a 3-scene animated commercial (Hook → Offer → Call to Action) from your prompt with AI background music & voiceover.</p>
+          <p class="text-[11px] text-slate-300">Transforms your product idea into a captivating 8-second video ad with precise timing, camera movements, and brand consistency.</p>
           <button type="button" onclick="generateAiVideoAdFromPrompt()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-purple-600 hover:opacity-95 text-white font-extrabold text-xs shadow-lg transition">
-            ✨ Auto-Create 3-Scene AI Video from Prompt
+            ✨ Generate 8s Storyboard, Camera Moves & Video Ad
           </button>
         </div>
 
         <div class="space-y-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700/80">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">🎞️ 3-Scene AI Video Storyboard</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">🎞️ Timed Storyboard & Camera Movements</span>
             <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
               <input id="multiSceneToggle" type="checkbox" checked onchange="renderAd()" class="w-3.5 h-3.5 accent-rose-500" />
-              <span>Multi-Scene Mode</span>
+              <span>Active</span>
             </label>
           </div>
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-rose-300 mb-0.5">Scene 1: Attention Hook (0s – 33%)</label>
-            <input id="scene1Input" type="text" value="⚡ NEED AN EXPERT ELECTRICIAN?" oninput="renderAd()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          <!-- Scene 1 -->
+          <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-700/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase text-rose-300">Shot 1 • 0.0s – 2.7s (Hook)</span>
+              <select id="cam1Input" onchange="renderAd()" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-indigo-300 font-bold">
+                <option value="Slow Dolly Push-In" selected>🎥 Slow Dolly Push-In</option>
+                <option value="Macro Pan Right">🎥 Macro Pan Right</option>
+                <option value="360° Product Orbit">🎥 360° Product Orbit</option>
+              </select>
+            </div>
+            <input id="scene1Input" type="text" value="⚡ NEED AN EXPERT ELECTRICIAN?" oninput="renderAd()" class="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white" />
           </div>
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-purple-300 mb-0.5">Scene 2: Main Offer & Highlights (33% – 66%)</label>
-            <input id="scene2Input" type="text" value="24/7 HOME WIRING, MCB & INVERTER SETUP" oninput="renderAd()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          <!-- Scene 2 -->
+          <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-700/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase text-purple-300">Shot 2 • 2.7s – 5.4s (Feature Reveal)</span>
+              <select id="cam2Input" onchange="renderAd()" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-indigo-300 font-bold">
+                <option value="Dynamic Pan & Sweep" selected>🎥 Dynamic Pan & Sweep</option>
+                <option value="Crane Tilt Up">🎥 Crane Tilt Up</option>
+                <option value="rack Focus Zoom">🎥 Rack Focus Zoom</option>
+              </select>
+            </div>
+            <input id="scene2Input" type="text" value="24/7 HOME WIRING, MCB & INVERTER SETUP" oninput="renderAd()" class="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white" />
           </div>
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-emerald-300 mb-0.5">Scene 3: Call-To-Action Finale (66% – 100%)</label>
-            <input id="scene3Input" type="text" value="STARTING AT ₹199 • CALL 6374676741" oninput="renderAd()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          <!-- Scene 3 -->
+          <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-700/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase text-emerald-300">Shot 3 • 5.4s – 8.0s (Brand Finale & CTA)</span>
+              <select id="cam3Input" onchange="renderAd()" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-indigo-300 font-bold">
+                <option value="Hero Lock-Off + Pulse" selected>🎥 Hero Lock-Off + Pulse</option>
+                <option value="Wide Pull-Back Reveal">🎥 Wide Pull-Back Reveal</option>
+                <option value="Spotlight Whip Pan">🎥 Spotlight Whip Pan</option>
+              </select>
+            </div>
+            <input id="scene3Input" type="text" value="STARTING AT ₹199 • CALL 6374676741" oninput="renderAd()" class="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white" />
           </div>
         </div>
 
@@ -706,15 +730,15 @@
           <div>
             <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Video Duration</label>
             <select id="videoDurationInput" class="w-full px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs">
-              <option value="6">6 Seconds (Fast Reel)</option>
-              <option value="9" selected>9 Seconds (3 Scenes × 3s)</option>
-              <option value="12">12 Seconds (Full Story)</option>
+              <option value="6">6 Seconds (Bumper Ad)</option>
+              <option value="8" selected>8 Seconds (v0 AI Ad Creator Standard)</option>
+              <option value="12">12 Seconds (Extended Story)</option>
             </select>
           </div>
           <div>
             <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Camera & Motion</label>
             <select id="motionPresetInput" onchange="renderAd()" class="w-full px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs">
-              <option value="all">Cinematic 3-Scene Transitions</option>
+              <option value="all">Cinematic Storyboard Moves</option>
               <option value="pulse">Neon Pulse + Spotlight Sweep</option>
               <option value="zoom">Ken Burns Zoom & Reveal</option>
             </select>
@@ -806,6 +830,49 @@
       <p class="text-xs text-slate-400 mt-3 text-center">
         Just type your requirements on the left and press <strong>🚀 Create from Prompt & Auto-Post</strong>—AI builds the template and posts it!
       </p>
+
+      <!-- V0 AI AD CREATOR: INTERACTIVE 8-SECOND STORYBOARD & CAMERA MOVEMENT TIMELINE -->
+      <div class="mt-5 w-full max-w-2xl bg-slate-900/95 border border-indigo-500/30 rounded-2xl p-4 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-extrabold uppercase">8-Second Video Storyboard</span>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-white">AI Scene Timing & Camera Movements</h4>
+          </div>
+          <button type="button" onclick="generateAiVideoAdFromPrompt()" class="px-3 py-1 rounded-lg bg-gradient-to-r from-rose-500 to-purple-600 text-white text-[11px] font-extrabold shadow hover:opacity-95 transition">
+            🎬 Preview & Render 8s Video Ad
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
+          <!-- Shot 1 Card -->
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-rose-500/30 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="text-rose-400">SHOT 1 • 0.0s – 2.7s</span>
+              <span id="sbCam1" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300">🎥 Slow Dolly Push-In</span>
+            </div>
+            <p id="sbText1" class="text-xs font-extrabold text-white line-clamp-2">⚡ 24/7 EXPERT ELECTRICAL WORKS</p>
+            <p class="text-[10px] text-slate-400">Visual Hook & Brand Intro</p>
+          </div>
+          <!-- Shot 2 Card -->
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="text-purple-400">SHOT 2 • 2.7s – 5.4s</span>
+              <span id="sbCam2" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300">🎥 Dynamic Pan & Sweep</span>
+            </div>
+            <p id="sbText2" class="text-xs font-extrabold text-white line-clamp-2">COMPLETE HOUSE WIRING, MCB & FUSE REPAIR</p>
+            <p class="text-[10px] text-slate-400">Core Value & Feature Showcase</p>
+          </div>
+          <!-- Shot 3 Card -->
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="text-emerald-400">SHOT 3 • 5.4s – 8.0s</span>
+              <span id="sbCam3" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300">🎥 Hero Lock-Off + Pulse</span>
+            </div>
+            <p id="sbText3" class="text-xs font-extrabold text-white line-clamp-2">STARTING ₹199 • CALL 6374676741 →</p>
+            <p class="text-[10px] text-slate-400">Offer Price & Call-to-Action Finale</p>
+          </div>
+        </div>
+      </div>
 
       <!-- AI AD LAB COMPLIANCE & ITERATION METRICS BAR -->
       <div class="mt-5 w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
@@ -1398,21 +1465,32 @@
         ctx.restore();
       }
 
-      const durationSec = parseFloat(document.getElementById('videoDurationInput')?.value || '9');
+      const durationSec = parseFloat(document.getElementById('videoDurationInput')?.value || '8');
       const multiScene = document.getElementById('multiSceneToggle')?.checked;
       let activeHeadline = headline;
       let sceneIndex = 0;
       let sceneProgress = 0;
+
+      const s1Val = document.getElementById('scene1Input')?.value?.trim() || headline;
+      const s2Val = document.getElementById('scene2Input')?.value?.trim() || headline;
+      const s3Val = document.getElementById('scene3Input')?.value?.trim() || headline;
+      const c1Val = document.getElementById('cam1Input')?.value || 'Slow Dolly Push-In';
+      const c2Val = document.getElementById('cam2Input')?.value || 'Dynamic Pan & Sweep';
+      const c3Val = document.getElementById('cam3Input')?.value || 'Hero Lock-Off + Pulse';
+
+      if (document.getElementById('sbText1')) document.getElementById('sbText1').textContent = s1Val;
+      if (document.getElementById('sbText2')) document.getElementById('sbText2').textContent = s2Val;
+      if (document.getElementById('sbText3')) document.getElementById('sbText3').textContent = s3Val;
+      if (document.getElementById('sbCam1')) document.getElementById('sbCam1').textContent = '🎥 ' + c1Val;
+      if (document.getElementById('sbCam2')) document.getElementById('sbCam2').textContent = '🎥 ' + c2Val;
+      if (document.getElementById('sbCam3')) document.getElementById('sbCam3').textContent = '🎥 ' + c3Val;
 
       if (isVideo && multiScene) {
         const cycleTime = t % durationSec;
         const sceneLen = durationSec / 3;
         sceneIndex = Math.min(2, Math.floor(cycleTime / sceneLen));
         sceneProgress = (cycleTime % sceneLen) / sceneLen;
-        const s1 = document.getElementById('scene1Input')?.value?.trim() || headline;
-        const s2 = document.getElementById('scene2Input')?.value?.trim() || headline;
-        const s3 = document.getElementById('scene3Input')?.value?.trim() || headline;
-        activeHeadline = [s1, s2, s3][sceneIndex];
+        activeHeadline = [s1Val, s2Val, s3Val][sceneIndex];
 
         const barY = pad * 0.65;
         const totalBarW = w - pad * 3.2;
