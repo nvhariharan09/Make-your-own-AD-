@@ -436,6 +436,70 @@
               <button type="button" onclick="applyQuickTemplate('minimal')" id="tpl-minimal" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Minimal</button>
             </div>
           </div>
+
+          <!-- 6. LETTER FONT SIZE, FONT STYLE & LETTER OPTIONS -->
+          <div class="pt-2 border-t border-slate-700/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">🔤 6. Letter Font Size & Style Options</label>
+              <span id="fontSizeScaleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">100% (Medium)</span>
+            </div>
+
+            <!-- Quick Font Size Presets + Slider -->
+            <div class="grid grid-cols-4 gap-1.5 text-[10px] font-bold">
+              <button type="button" onclick="setFontSizePreset(80, 'Small')" class="py-1 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">Small (80%)</button>
+              <button type="button" onclick="setFontSizePreset(100, 'Medium')" class="py-1 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">Medium (100%)</button>
+              <button type="button" onclick="setFontSizePreset(120, 'Large')" class="py-1 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">Large (120%)</button>
+              <button type="button" onclick="setFontSizePreset(140, 'Extra Large')" class="py-1 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">XL (140%)</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                  <span>Headline Size</span>
+                  <span id="headlineSizeVal">72px</span>
+                </div>
+                <input id="headlineFontSizeInput" type="range" min="42" max="115" value="72" oninput="updateFontSizeLabels(); renderAd();" class="w-full accent-indigo-500" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                  <span>Subhead & Offer Size</span>
+                  <span id="subheadSizeVal">34px</span>
+                </div>
+                <input id="subheadFontSizeInput" type="range" min="22" max="60" value="34" oninput="updateFontSizeLabels(); renderAd();" class="w-full accent-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Font Family, Letter Case & Letter Spacing Options -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Letter Font</label>
+                <select id="quickFontFamilySelect" onchange="document.getElementById('fontInput').value = this.value; renderAd();" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white">
+                  <option value="Poppins">Poppins Bold</option>
+                  <option value="Inter">Inter Clean</option>
+                  <option value="Playfair Display">Playfair Luxury</option>
+                  <option value="Space Grotesk">Space Tech</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Letter Case</label>
+                <select id="letterCaseInput" onchange="renderAd()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white">
+                  <option value="uppercase" selected>UPPERCASE</option>
+                  <option value="titlecase">Title Case</option>
+                  <option value="lowercase">lowercase</option>
+                  <option value="original">As Typed</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Letter Effect</label>
+                <select id="letterEffectInput" onchange="renderAd()" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white">
+                  <option value="shadow" selected>3D Drop Shadow</option>
+                  <option value="glow">Neon Glow</option>
+                  <option value="outline">Bold Outline</option>
+                  <option value="clean">Flat Clean</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Synthesize Image Upload Shortcut inside AI Playground -->
@@ -1097,6 +1161,8 @@
         document.getElementById('bg2Input').value = '#0f766e';
         document.getElementById('accentInput').value = '#38bdf8';
       }
+      const qFont = document.getElementById('quickFontFamilySelect');
+      if (qFont) qFont.value = document.getElementById('fontInput').value;
       renderAd();
     }
 
@@ -1183,7 +1249,29 @@
       renderAd();
     }
 
-    function wrapText(context, text, x, y, maxWidth, lineHeight, align) {
+    function setFontSizePreset(pct, label) {
+      const headPx = Math.round(72 * (pct / 100));
+      const subPx = Math.round(34 * (pct / 100));
+      const headEl = document.getElementById('headlineFontSizeInput');
+      const subEl = document.getElementById('subheadFontSizeInput');
+      const badgeEl = document.getElementById('fontSizeScaleBadge');
+      if (headEl) headEl.value = String(headPx);
+      if (subEl) subEl.value = String(subPx);
+      if (badgeEl) badgeEl.textContent = `${pct}% (${label})`;
+      updateFontSizeLabels();
+      renderAd();
+    }
+
+    function updateFontSizeLabels() {
+      const headPx = document.getElementById('headlineFontSizeInput')?.value || '72';
+      const subPx = document.getElementById('subheadFontSizeInput')?.value || '34';
+      const hVal = document.getElementById('headlineSizeVal');
+      const sVal = document.getElementById('subheadSizeVal');
+      if (hVal) hVal.textContent = headPx + 'px';
+      if (sVal) sVal.textContent = subPx + 'px';
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight, align, strokeOutline = false) {
       const words = text.split(' ');
       let line = '';
       const lines = [];
@@ -1198,7 +1286,10 @@
       }
       lines.push(line.trim());
       context.textAlign = align;
-      lines.forEach((l, i) => context.fillText(l, x, y + i * lineHeight));
+      lines.forEach((l, i) => {
+        if (strokeOutline) context.strokeText(l, x, y + i * lineHeight);
+        context.fillText(l, x, y + i * lineHeight);
+      });
       return y + lines.length * lineHeight;
     }
 
@@ -1340,25 +1431,55 @@
         }
       }
 
+      const headBasePx = parseInt(document.getElementById('headlineFontSizeInput')?.value || '72', 10);
+      const subBasePx = parseInt(document.getElementById('subheadFontSizeInput')?.value || '34', 10);
+      const letterCase = document.getElementById('letterCaseInput')?.value || 'uppercase';
+      const letterEffect = document.getElementById('letterEffectInput')?.value || 'shadow';
+
+      const formatCase = (str) => {
+        if (!str) return '';
+        if (letterCase === 'uppercase') return str.toUpperCase();
+        if (letterCase === 'lowercase') return str.toLowerCase();
+        if (letterCase === 'titlecase') return str.replace(/\w\S*/g, txt => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
+        return str;
+      };
+
+      const formattedHeadline = formatCase(activeHeadline);
       const slideOffset = isVideo ? Math.sin(t * 2.5) * 10 : 0;
       const entranceSlide = (isVideo && multiScene && sceneProgress < 0.18)
         ? (1 - sceneProgress / 0.18) * 45
         : 0;
       cursorY = h * 0.36 + slideOffset + entranceSlide;
-      const headSize = Math.round(w * 0.072);
+      const headSize = Math.round((w / 1080) * headBasePx);
       ctx.font = `900 ${headSize}px "${font}", sans-serif`;
       ctx.fillStyle = '#ffffff';
-      cursorY = wrapText(ctx, activeHeadline, contentX, cursorY, maxTextWidth, headSize * 1.12, align);
+
+      ctx.save();
+      if (letterEffect === 'shadow') {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 6;
+      } else if (letterEffect === 'glow') {
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 26;
+      } else if (letterEffect === 'outline') {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = Math.max(3, Math.round(headSize * 0.08));
+      }
+      cursorY = wrapText(ctx, formattedHeadline, contentX, cursorY, maxTextWidth, headSize * 1.14, align, letterEffect === 'outline');
+      ctx.restore();
 
       cursorY += Math.round(h * 0.025);
-      const subSize = Math.round(w * 0.032);
+      const subSize = Math.round((w / 1080) * subBasePx);
       ctx.font = `500 ${subSize}px "${font}", sans-serif`;
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
-      cursorY = wrapText(ctx, subhead, contentX, cursorY, maxTextWidth * 0.9, subSize * 1.4, align);
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+      cursorY = wrapText(ctx, subhead, contentX, cursorY, maxTextWidth * 0.92, subSize * 1.4, align, false);
 
       if (price) {
         cursorY += Math.round(h * 0.045);
-        ctx.font = `800 ${Math.round(w * 0.038)}px "${font}", sans-serif`;
+        const priceSize = Math.round((w / 1080) * (subBasePx * 1.2));
+        ctx.font = `800 ${priceSize}px "${font}", sans-serif`;
         ctx.fillStyle = accent;
         ctx.textAlign = align;
         ctx.fillText(price, contentX, cursorY);
