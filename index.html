@@ -242,10 +242,16 @@
       </nav>
     </div>
 
-    <!-- Mode Switcher: Poster vs Video -->
-    <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
-      <button id="modePosterBtn" onclick="setAdMode('poster')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Poster AD</button>
-      <button id="modeVideoBtn" onclick="setAdMode('video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Video AD (Animated)</button>
+    <!-- Mode Switcher: Poster vs Video + Dark/Light Theme Pill -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="modePosterBtn" onclick="setAdMode('poster')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Poster AD</button>
+        <button id="modeVideoBtn" onclick="setAdMode('video')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Video AD (Animated)</button>
+      </div>
+      <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <button id="themeDarkPill" type="button" onclick="setThemeExplicit('dark')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">🌙 Dark</button>
+        <button id="themeLightPill" type="button" onclick="setThemeExplicit('light')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">☀️ Light</button>
+      </div>
     </div>
 
     <!-- Theme Switcher, WhatsApp Community Link, Admin Button & User Pill -->
@@ -2210,6 +2216,11 @@
     }
 
     // ================= DARK / LIGHT MODE THEME ENGINE =================
+    function setThemeExplicit(theme) {
+      localStorage.setItem('myoad_theme_mode', theme);
+      applyThemeMode(theme);
+    }
+
     function applyThemeMode(theme) {
       const isLight = theme === 'light';
       document.body.classList.toggle('light-mode', isLight);
@@ -2219,6 +2230,16 @@
       document.querySelectorAll('.themeLabel').forEach(el => {
         el.textContent = isLight ? 'Dark Mode' : 'Light Mode';
       });
+      const darkPill = document.getElementById('themeDarkPill');
+      const lightPill = document.getElementById('themeLightPill');
+      if (darkPill && lightPill) {
+        darkPill.className = !isLight
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-900 transition';
+        lightPill.className = isLight
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      }
     }
 
     function toggleThemeMode() {
@@ -2229,8 +2250,13 @@
     }
 
     function initThemeMode() {
-      const savedTheme = localStorage.getItem('myoad_theme_mode') || 'dark';
-      applyThemeMode(savedTheme);
+      const savedTheme = localStorage.getItem('myoad_theme_mode');
+      if (savedTheme) {
+        applyThemeMode(savedTheme);
+      } else {
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        applyThemeMode(prefersLight ? 'light' : 'dark');
+      }
     }
 
     initThemeMode();
