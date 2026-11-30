@@ -1,0 +1,35 @@
+{
+  "nvhariharan09@gmail.com": {
+    "identifier": "nvhariharan09@gmail.com",
+    "name": "Admin (Hariharan)",
+    "password": "hariharan09",
+    "device": "📱 Admin Master Device",
+    "signInCount": 1,
+    "lastSignIn": "Active Admin",
+    "isAdmin": true,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAtMs": 1764460800000
+  },
+  "rudekevin19a@gmail.com": {
+    "identifier": "rudekevin19a@gmail.com",
+    "name": "Admin (Kevin)",
+    "password": "rudekevin19a",
+    "device": "📱 Admin Device",
+    "signInCount": 1,
+    "lastSignIn": "Active Admin",
+    "isAdmin": true,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAtMs": 1764460800000
+  },
+  "rudekevin19a.gmail.com": {
+    "identifier": "rudekevin19a.gmail.com",
+    "name": "Admin (Kevin)",
+    "password": "rudekevin19a",
+    "device": "📱 Admin Device",
+    "signInCount": 1,
+    "lastSignIn": "Active Admin",
+    "isAdmin": true,
+    "createdAt": "2026-11-30T00:00:00.000Z",
+    "updatedAtMs": 1764460800000
+  }
+}

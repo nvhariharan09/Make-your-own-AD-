@@ -1,0 +1,13 @@
+{
+  "name": "make-your-own-ad-live-server",
+  "version": "35.0.0",
+  "description": "Make Your Own AD — AI Poster & Video Studio with Live User Database Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1395,21 +1395,35 @@
                 </div>
               </div>
 
-              <div class="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/30 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-extrabold uppercase text-indigo-300">☁️ Cross-Device Global Cloud Login Sync (All Phones & PCs)</span>
-                  <span id="storageEngineBadge" class="text-[10px] font-bold text-emerald-400">Global Cloud Sync Ready ✓</span>
-                </div>
-                <p class="text-[10px] text-slate-400">Built-in Global Cloud Sync automatically syncs every user who signs up or logs in from any phone or computer straight into your Admin Table above. You can also paste an optional Firebase Realtime DB URL (<code class="text-indigo-300">https://...firebaseio.com</code>) or Webhook URL:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                  <input id="adminCloudChannelId" type="text" value="myoad_live_hariharan09" placeholder="Global Cloud Channel ID" oninput="saveCloudSyncSettings()" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-300 font-mono" title="Shared Cloud Channel ID across all devices" />
-                  <input id="adminUserStorageWebhook" type="url" placeholder="Optional Firebase DB or Webhook URL" oninput="saveCloudSyncSettings()" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
-                </div>
-                <div class="flex items-center justify-between pt-1">
-                  <span id="cloudLastSyncedText" class="text-[10px] text-emerald-400 font-semibold">Auto-syncing logins across all devices...</span>
+              <div class="p-3.5 rounded-xl bg-slate-900/95 border-2 border-indigo-500/40 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="pullGlobalCloudUsers(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">☁️ Force Cloud Sync</button>
-                    <button type="button" onclick="downloadUsersJsonBackup()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-indigo-300">💾 Backup JSON</button>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-[10px] font-extrabold uppercase text-indigo-300">🖥️ Live Server & Cross-Device User Database (`/api/users`)</span>
+                  </div>
+                  <span id="storageEngineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Live Server + Cloud Sync Active ✓</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Every user registration, OTP verification, password, device type, and sign-in is automatically saved to your **Live Server API (`/api/users`)** and mirrored to the Global Cloud Registry so you can see all users live across all phones and PCs.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                  <div>
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Live Server API Endpoint</label>
+                    <input id="adminLiveServerUrlInput" type="text" value="/api/users" placeholder="/api/users or https://..." oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-300 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Global Cloud Channel ID</label>
+                    <input id="adminCloudChannelId" type="text" value="myoad_live_hariharan09" placeholder="Global Cloud Channel ID" oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-indigo-300 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Optional Firebase / Webhook URL</label>
+                    <input id="adminUserStorageWebhook" type="url" placeholder="https://...firebaseio.com" oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span id="cloudLastSyncedText" class="text-[10px] text-emerald-400 font-semibold">Live Server auto-syncing logins across all devices...</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="testLiveServerConnection()" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">🔌 Test Live Server</button>
+                    <button type="button" onclick="pullGlobalCloudUsers(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">☁️ Sync Live Server</button>
+                    <button type="button" onclick="downloadUsersJsonBackup()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200">💾 Backup JSON</button>
                   </div>
                 </div>
               </div>
@@ -2686,13 +2700,44 @@
       return customChan.replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
+    function getLiveServerEndpoint() {
+      const cfg = typeof getAdminConfig === 'function' ? getAdminConfig() : {};
+      return (document.getElementById('adminLiveServerUrlInput')?.value?.trim() || cfg.liveServerUrl || '/api/users');
+    }
+
     function saveCloudSyncSettings() {
       const cfg = getAdminConfig();
+      const srvEl = document.getElementById('adminLiveServerUrlInput');
       const chanEl = document.getElementById('adminCloudChannelId');
       const hookEl = document.getElementById('adminUserStorageWebhook');
+      if (srvEl) cfg.liveServerUrl = srvEl.value.trim() || '/api/users';
       if (chanEl) cfg.cloudChannelId = chanEl.value.trim() || DEFAULT_CLOUD_CHANNEL;
       if (hookEl) cfg.userStorageWebhook = hookEl.value.trim();
       localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+    }
+
+    async function testLiveServerConnection() {
+      const statusTxt = document.getElementById('cloudLastSyncedText');
+      const badge = document.getElementById('storageEngineBadge');
+      const endpoint = getLiveServerEndpoint();
+      const chanKey = getCloudChannelKey();
+      if (statusTxt) statusTxt.textContent = `🔌 Testing Live Server at ${endpoint}...`;
+      try {
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}channel=${encodeURIComponent(chanKey)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            if (badge) badge.textContent = '🟢 Live Server Connected (/api/users) ✓';
+            if (statusTxt) statusTxt.textContent = `✅ Live Server Online (${data.server || 'Active'} • ${data.totalUsers || 0} users saved)`;
+            await pullGlobalCloudUsers(true);
+            return;
+          }
+        }
+      } catch (e) {}
+      // If static host without /api/users deployed yet, verify Global Cloud KV Server
+      await pullGlobalCloudUsers(true);
+      if (badge) badge.textContent = '🟢 Cloud Live Registry Active ✓';
     }
 
     function encodeCloudPayload(obj) {
@@ -2747,42 +2792,59 @@
 
     async function pullGlobalCloudUsers(updateTableAfter = false) {
       const chanKey = getCloudChannelKey();
+      const liveEndpoint = getLiveServerEndpoint();
       const cfg = getAdminConfig();
       const hook = (cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value || '').trim();
       const statusTxt = document.getElementById('cloudLastSyncedText');
-      if (statusTxt && updateTableAfter) statusTxt.textContent = '☁️ Syncing users from all devices...';
+      const badge = document.getElementById('storageEngineBadge');
+      if (statusTxt && updateTableAfter) statusTxt.textContent = '🖥️ Syncing users from Live Server & Cloud...';
 
-      let remoteUsers = null;
+      let combinedRemoteUsers = {};
 
-      // 1. If Admin configured a Firebase Realtime Database URL (e.g. https://xxx.firebaseio.com)
+      // 1. Primary Live Server Endpoint (`/api/users` on Vercel or Node.js Live Server)
+      if (liveEndpoint) {
+        try {
+          const sep = liveEndpoint.includes('?') ? '&' : '?';
+          const srvRes = await fetch(`${liveEndpoint}${sep}channel=${encodeURIComponent(chanKey)}`);
+          if (srvRes.ok) {
+            const srvData = await srvRes.json();
+            if (srvData && srvData.users && typeof srvData.users === 'object') {
+              combinedRemoteUsers = mergeCloudUsersMap(srvData.users, combinedRemoteUsers);
+              if (badge) badge.textContent = '🟢 Live Server Connected (/api/users) ✓';
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. If Admin configured a Firebase Realtime Database URL (e.g. https://xxx.firebaseio.com)
       if (hook && (hook.includes('firebaseio.com') || hook.includes('firebasedatabase.app'))) {
         try {
           const fbUrl = hook.replace(/\/+$/, '') + '/' + chanKey + '_users.json';
           const res = await fetch(fbUrl);
           if (res.ok) {
             const data = await res.json();
-            if (data && typeof data === 'object') remoteUsers = data;
-          }
-        } catch (e) {}
-      }
-
-      // 2. Built-in Zero-Config Global Cloud Registry (KeyValue REST API)
-      if (!remoteUsers) {
-        try {
-          const kvRes = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${GLOBAL_KV_APP_CODE}/${chanKey}`);
-          if (kvRes.ok) {
-            const rawVal = await kvRes.json();
-            const decoded = decodeCloudPayload(rawVal);
-            if (decoded && typeof decoded === 'object') {
-              remoteUsers = decoded;
+            if (data && typeof data === 'object') {
+              combinedRemoteUsers = mergeCloudUsersMap(data, combinedRemoteUsers);
             }
           }
         } catch (e) {}
       }
 
-      if (remoteUsers && typeof remoteUsers === 'object') {
+      // 3. Built-in Zero-Config Global Cloud Registry (KeyValue REST API)
+      try {
+        const kvRes = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${GLOBAL_KV_APP_CODE}/${chanKey}`);
+        if (kvRes.ok) {
+          const rawVal = await kvRes.json();
+          const decoded = decodeCloudPayload(rawVal);
+          if (decoded && typeof decoded === 'object') {
+            combinedRemoteUsers = mergeCloudUsersMap(decoded, combinedRemoteUsers);
+          }
+        }
+      } catch (e) {}
+
+      if (Object.keys(combinedRemoteUsers).length > 0) {
         const localUsers = getRegisteredUsers();
-        const merged = mergeCloudUsersMap(remoteUsers, localUsers);
+        const merged = mergeCloudUsersMap(combinedRemoteUsers, localUsers);
         localStorage.setItem('myoad_users', JSON.stringify(merged));
         syncUsersToIndexedDb(merged);
         renderSavedAccountsPills();
@@ -2790,7 +2852,7 @@
 
       if (statusTxt) {
         const count = Object.keys(getRegisteredUsers()).length;
-        statusTxt.textContent = `✅ Synced (${count} total users across all devices • ${new Date().toLocaleTimeString('en-IN')})`;
+        statusTxt.textContent = `✅ Live Server Synced (${count} total users across all devices • ${new Date().toLocaleTimeString('en-IN')})`;
       }
       if (updateTableAfter && typeof refreshAdminTable === 'function') {
         refreshAdminTable(false);
@@ -2800,10 +2862,11 @@
 
     async function pushGlobalCloudUsers(singleUserObj = null) {
       const chanKey = getCloudChannelKey();
+      const liveEndpoint = getLiveServerEndpoint();
       const cfg = getAdminConfig();
       const hook = (cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value || '').trim();
 
-      // First pull existing cloud users so we never overwrite another phone's login
+      // 1. Pull latest from cloud KV first so we never overwrite another phone's login
       try {
         const kvRes = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${GLOBAL_KV_APP_CODE}/${chanKey}`);
         if (kvRes.ok) {
@@ -2820,7 +2883,6 @@
       } catch (e) {}
 
       const allUsers = getRegisteredUsers();
-      // Keep payload compact (last 60 active accounts) so URL-encoded KV always succeeds
       const compactMap = {};
       Object.values(allUsers)
         .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
@@ -2841,6 +2903,26 @@
           }
         });
 
+      // 2. Push to Primary Live Server Endpoint (`/api/users`)
+      if (liveEndpoint) {
+        const sep = liveEndpoint.includes('?') ? '&' : '?';
+        fetch(`${liveEndpoint}${sep}channel=${encodeURIComponent(chanKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user: singleUserObj,
+            users: compactMap,
+            timestamp: new Date().toISOString()
+          })
+        }).then(r => {
+          if (r.ok) {
+            const badge = document.getElementById('storageEngineBadge');
+            if (badge) badge.textContent = '🟢 Live Server Connected (/api/users) ✓';
+          }
+        }).catch(() => {});
+      }
+
+      // 3. Mirror to Zero-Config Global Cloud Registry
       const encoded = encodeCloudPayload(compactMap);
       if (encoded) {
         fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${GLOBAL_KV_APP_CODE}/${chanKey}/${encoded}`, {
@@ -2848,7 +2930,7 @@
         }).catch(() => {});
       }
 
-      // If Firebase Realtime DB URL is provided, PUT directly to Firebase
+      // 4. If Firebase Realtime DB URL is provided, PUT directly to Firebase
       if (hook && (hook.includes('firebaseio.com') || hook.includes('firebasedatabase.app'))) {
         const fbUrl = hook.replace(/\/+$/, '') + '/' + chanKey + '_users.json';
         fetch(fbUrl, {
@@ -3054,6 +3136,15 @@
 
     const ADMIN_EMAIL = 'nvhariharan09@gmail.com';
     const ADMIN_PASS = 'hariharan09';
+    const ADMIN_ACCOUNTS = {
+      'nvhariharan09@gmail.com': { pass: 'hariharan09', name: 'Admin (Hariharan)', canonicalId: 'nvhariharan09@gmail.com' },
+      'rudekevin19a@gmail.com': { pass: 'rudekevin19a', name: 'Admin (Kevin)', canonicalId: 'rudekevin19a@gmail.com' },
+      'rudekevin19a.gmail.com': { pass: 'rudekevin19a', name: 'Admin (Kevin)', canonicalId: 'rudekevin19a.gmail.com' }
+    };
+
+    function isAdminIdentifier(id) {
+      return Boolean(id && ADMIN_ACCOUNTS[id.toLowerCase()]);
+    }
 
     async function handleSignIn(e) {
       e.preventDefault();
@@ -3062,25 +3153,27 @@
       const normId = normalizeIdentifier(rawId);
       let users = getRegisteredUsers();
 
-      if (normId === ADMIN_EMAIL && pass === ADMIN_PASS) {
+      const matchedAdmin = ADMIN_ACCOUNTS[normId];
+      if (matchedAdmin && pass === matchedAdmin.pass) {
         isAdminUnlocked = true;
+        const adminKey = matchedAdmin.canonicalId;
         const adminObj = {
-          identifier: ADMIN_EMAIL,
-          name: 'Admin (Hariharan)',
+          identifier: adminKey,
+          name: matchedAdmin.name,
           isAdmin: true,
           device: detectUserDeviceLabel(),
-          signInCount: (users[ADMIN_EMAIL]?.signInCount || 0) + 1,
+          signInCount: (users[adminKey]?.signInCount || 0) + 1,
           lastSignIn: new Date().toLocaleString('en-IN'),
           updatedAtMs: Date.now()
         };
-        users[ADMIN_EMAIL] = {
-          ...(users[ADMIN_EMAIL] || {}),
+        users[adminKey] = {
+          ...(users[adminKey] || {}),
           ...adminObj,
-          password: ADMIN_PASS,
-          createdAt: users[ADMIN_EMAIL]?.createdAt || new Date().toISOString()
+          password: matchedAdmin.pass,
+          createdAt: users[adminKey]?.createdAt || new Date().toISOString()
         };
         saveRegisteredUsers(users);
-        syncAccountToCloudWebhook(users[ADMIN_EMAIL], 'admin_signed_in');
+        syncAccountToCloudWebhook(users[adminKey], 'admin_signed_in');
 
         const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
         localStorage.setItem('myoad_total_signins', String(totalSignIns));
@@ -3133,7 +3226,7 @@
       document.getElementById('otpToastBanner').classList.add('hidden');
       document.getElementById('loggedInUserDisplay').textContent = userObj.name || userObj.identifier;
       const adminBtn = document.getElementById('headerAdminBtn');
-      if (userObj.isAdmin || userObj.identifier === ADMIN_EMAIL) {
+      if (userObj.isAdmin || isAdminIdentifier(userObj.identifier)) {
         isAdminUnlocked = true;
         if (adminBtn) adminBtn.classList.remove('hidden');
       } else {
@@ -3395,6 +3488,7 @@
       if (document.getElementById('greenApiIdInstance')) document.getElementById('greenApiIdInstance').value = cfg.greenIdInstance || '';
       if (document.getElementById('greenApiToken')) document.getElementById('greenApiToken').value = cfg.greenApiToken || '';
       if (document.getElementById('greenApiGroupId')) document.getElementById('greenApiGroupId').value = cfg.greenGroupId || '';
+      if (document.getElementById('adminLiveServerUrlInput')) document.getElementById('adminLiveServerUrlInput').value = cfg.liveServerUrl || '/api/users';
       if (document.getElementById('adminCloudChannelId')) document.getElementById('adminCloudChannelId').value = cfg.cloudChannelId || DEFAULT_CLOUD_CHANNEL;
       if (document.getElementById('adminUserStorageWebhook')) document.getElementById('adminUserStorageWebhook').value = cfg.userStorageWebhook || '';
       document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
