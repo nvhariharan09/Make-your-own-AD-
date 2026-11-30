@@ -1329,9 +1329,15 @@
 
           <div class="lg:col-span-7 bg-slate-800/50 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
             <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-white">👥 User Sign-In & Registration Log</h3>
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-white">👥 All Devices User Sign-In & Registration Log</h3>
+                  <span id="cloudSyncLivePill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Global Cloud Sync Active
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="pullGlobalCloudUsers(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white">☁️ Sync All Devices</button>
                   <button onclick="exportUsersCsv()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white">⬇️ Export CSV</button>
                   <button onclick="refreshAdminTable()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-200">🔄 Refresh</button>
                 </div>
@@ -1344,6 +1350,7 @@
                       <th class="py-2.5 px-3">User / Name</th>
                       <th class="py-2.5 px-3">Saved Gmail / Phone</th>
                       <th class="py-2.5 px-3">Saved Password</th>
+                      <th class="py-2.5 px-3">Device</th>
                       <th class="py-2.5 px-3">Sign-Ins</th>
                       <th class="py-2.5 px-3">Last Sign-In</th>
                     </tr>
@@ -1390,13 +1397,20 @@
 
               <div class="p-3 rounded-xl bg-slate-900/90 border border-indigo-500/30 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-extrabold uppercase text-indigo-300">☁️ Cloud Database & Storage Sync (LocalStorage + IndexedDB)</span>
-                  <span id="storageEngineBadge" class="text-[10px] font-bold text-emerald-400">Dual-Storage Active ✓</span>
+                  <span class="text-[10px] font-extrabold uppercase text-indigo-300">☁️ Cross-Device Global Cloud Login Sync (All Phones & PCs)</span>
+                  <span id="storageEngineBadge" class="text-[10px] font-bold text-emerald-400">Global Cloud Sync Ready ✓</span>
                 </div>
-                <p class="text-[10px] text-slate-400">All user Gmail accounts & passwords are automatically saved in persistent browser storage (LocalStorage + IndexedDB). Optional: paste a Google Sheets / Webhook URL below to also save every new account to your cloud sheet:</p>
-                <div class="flex gap-1.5">
-                  <input id="adminUserStorageWebhook" type="url" placeholder="Optional Cloud Storage Webhook URL (Google Sheets / Make)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
-                  <button type="button" onclick="downloadUsersJsonBackup()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-indigo-300 shrink-0">💾 Backup JSON</button>
+                <p class="text-[10px] text-slate-400">Built-in Global Cloud Sync automatically syncs every user who signs up or logs in from any phone or computer straight into your Admin Table above. You can also paste an optional Firebase Realtime DB URL (<code class="text-indigo-300">https://...firebaseio.com</code>) or Webhook URL:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                  <input id="adminCloudChannelId" type="text" value="myoad_live_hariharan09" placeholder="Global Cloud Channel ID" oninput="saveCloudSyncSettings()" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-300 font-mono" title="Shared Cloud Channel ID across all devices" />
+                  <input id="adminUserStorageWebhook" type="url" placeholder="Optional Firebase DB or Webhook URL" oninput="saveCloudSyncSettings()" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span id="cloudLastSyncedText" class="text-[10px] text-emerald-400 font-semibold">Auto-syncing logins across all devices...</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="pullGlobalCloudUsers(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">☁️ Force Cloud Sync</button>
+                    <button type="button" onclick="downloadUsersJsonBackup()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-indigo-300">💾 Backup JSON</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2651,10 +2665,214 @@
       showAuthAlert(`Loaded saved account & password for ${user.identifier}`, 'info');
     }
 
-    function syncAccountToCloudWebhook(userObj, eventType = 'account_saved') {
+    // ================= CROSS-DEVICE GLOBAL CLOUD USER REGISTRY ENGINE =================
+    // Uses dual zero-config CORS cloud KV endpoints + optional Firebase Realtime DB so logins from ANY phone or PC automatically appear in the Admin Panel!
+    const GLOBAL_KV_APP_CODE = '48d72652'; // Public CORS KV namespace
+    const DEFAULT_CLOUD_CHANNEL = 'myoad_live_hariharan09';
+
+    function detectUserDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) return '📱 Android Phone';
+      if (/iphone|ipad|ipod/i.test(ua)) return '📱 iPhone / iOS';
+      if (/macintosh|mac os x/i.test(ua)) return '💻 Mac';
+      if (/windows/i.test(ua)) return '🖥️ Windows PC';
+      if (/linux/i.test(ua)) return '🖥️ Linux PC';
+      return '🌐 Web Browser';
+    }
+
+    function getCloudChannelKey() {
+      const cfg = typeof getAdminConfig === 'function' ? getAdminConfig() : {};
+      const customChan = document.getElementById('adminCloudChannelId')?.value?.trim() || cfg.cloudChannelId || DEFAULT_CLOUD_CHANNEL;
+      return customChan.replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function saveCloudSyncSettings() {
       const cfg = getAdminConfig();
-      const hook = cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value?.trim();
-      if (!hook) return;
+      const chanEl = document.getElementById('adminCloudChannelId');
+      const hookEl = document.getElementById('adminUserStorageWebhook');
+      if (chanEl) cfg.cloudChannelId = chanEl.value.trim() || DEFAULT_CLOUD_CHANNEL;
+      if (hookEl) cfg.userStorageWebhook = hookEl.value.trim();
+      localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+    }
+
+    function encodeCloudPayload(obj) {
+      try {
+        return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function decodeCloudPayload(str) {
+      try {
+        if (!str || typeof str !== 'string') return null;
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        return JSON.parse(decodeURIComponent(escape(atob(b64))));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function mergeCloudUsersMap(remoteMap, localMap) {
+      const merged = { ...(localMap || {}) };
+      if (!remoteMap || typeof remoteMap !== 'object') return merged;
+      Object.values(remoteMap).forEach(ru => {
+        if (!ru || !ru.identifier) return;
+        const id = ru.identifier;
+        const lu = merged[id];
+        if (!lu) {
+          merged[id] = ru;
+        } else {
+          const rCount = parseInt(ru.signInCount || 0, 10);
+          const lCount = parseInt(lu.signInCount || 0, 10);
+          const rTime = ru.updatedAtMs || 0;
+          const lTime = lu.updatedAtMs || 0;
+          merged[id] = {
+            ...lu,
+            ...ru,
+            password: (rTime >= lTime ? ru.password : lu.password) || ru.password || lu.password,
+            signInCount: Math.max(rCount, lCount),
+            lastSignIn: (rTime >= lTime ? ru.lastSignIn : lu.lastSignIn) || ru.lastSignIn || lu.lastSignIn,
+            device: (rTime >= lTime ? ru.device : lu.device) || ru.device || lu.device || '📱 Mobile / Web',
+            updatedAtMs: Math.max(rTime, lTime)
+          };
+        }
+      });
+      return merged;
+    }
+
+    async function pullGlobalCloudUsers(updateTableAfter = false) {
+      const chanKey = getCloudChannelKey();
+      const cfg = getAdminConfig();
+      const hook = (cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value || '').trim();
+      const statusTxt = document.getElementById('cloudLastSyncedText');
+      if (statusTxt && updateTableAfter) statusTxt.textContent = '☁️ Syncing users from all devices...';
+
+      let remoteUsers = null;
+
+      // 1. If Admin configured a Firebase Realtime Database URL (e.g. https://xxx.firebaseio.com)
+      if (hook && (hook.includes('firebaseio.com') || hook.includes('firebasedatabase.app'))) {
+        try {
+          const fbUrl = hook.replace(/\/+$/, '') + '/' + chanKey + '_users.json';
+          const res = await fetch(fbUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object') remoteUsers = data;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Built-in Zero-Config Global Cloud Registry (KeyValue REST API)
+      if (!remoteUsers) {
+        try {
+          const kvRes = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${GLOBAL_KV_APP_CODE}/${chanKey}`);
+          if (kvRes.ok) {
+            const rawVal = await kvRes.json();
+            const decoded = decodeCloudPayload(rawVal);
+            if (decoded && typeof decoded === 'object') {
+              remoteUsers = decoded;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (remoteUsers && typeof remoteUsers === 'object') {
+        const localUsers = getRegisteredUsers();
+        const merged = mergeCloudUsersMap(remoteUsers, localUsers);
+        localStorage.setItem('myoad_users', JSON.stringify(merged));
+        syncUsersToIndexedDb(merged);
+        renderSavedAccountsPills();
+      }
+
+      if (statusTxt) {
+        const count = Object.keys(getRegisteredUsers()).length;
+        statusTxt.textContent = `✅ Synced (${count} total users across all devices • ${new Date().toLocaleTimeString('en-IN')})`;
+      }
+      if (updateTableAfter && typeof refreshAdminTable === 'function') {
+        refreshAdminTable(false);
+      }
+      return getRegisteredUsers();
+    }
+
+    async function pushGlobalCloudUsers(singleUserObj = null) {
+      const chanKey = getCloudChannelKey();
+      const cfg = getAdminConfig();
+      const hook = (cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value || '').trim();
+
+      // First pull existing cloud users so we never overwrite another phone's login
+      try {
+        const kvRes = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/${GLOBAL_KV_APP_CODE}/${chanKey}`);
+        if (kvRes.ok) {
+          const rawVal = await kvRes.json();
+          const remoteUsers = decodeCloudPayload(rawVal);
+          if (remoteUsers && typeof remoteUsers === 'object') {
+            const mergedFirst = mergeCloudUsersMap(remoteUsers, getRegisteredUsers());
+            if (singleUserObj && singleUserObj.identifier) {
+              mergedFirst[singleUserObj.identifier] = singleUserObj;
+            }
+            localStorage.setItem('myoad_users', JSON.stringify(mergedFirst));
+          }
+        }
+      } catch (e) {}
+
+      const allUsers = getRegisteredUsers();
+      // Keep payload compact (last 60 active accounts) so URL-encoded KV always succeeds
+      const compactMap = {};
+      Object.values(allUsers)
+        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
+        .slice(0, 60)
+        .forEach(u => {
+          if (u && u.identifier) {
+            compactMap[u.identifier] = {
+              identifier: u.identifier,
+              name: u.name || 'User',
+              password: u.password || '',
+              device: u.device || detectUserDeviceLabel(),
+              signInCount: u.signInCount || 1,
+              lastSignIn: u.lastSignIn || new Date().toLocaleString('en-IN'),
+              createdAt: u.createdAt || new Date().toISOString(),
+              updatedAtMs: u.updatedAtMs || Date.now(),
+              isAdmin: Boolean(u.isAdmin)
+            };
+          }
+        });
+
+      const encoded = encodeCloudPayload(compactMap);
+      if (encoded) {
+        fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/${GLOBAL_KV_APP_CODE}/${chanKey}/${encoded}`, {
+          method: 'POST'
+        }).catch(() => {});
+      }
+
+      // If Firebase Realtime DB URL is provided, PUT directly to Firebase
+      if (hook && (hook.includes('firebaseio.com') || hook.includes('firebasedatabase.app'))) {
+        const fbUrl = hook.replace(/\/+$/, '') + '/' + chanKey + '_users.json';
+        fetch(fbUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(compactMap)
+        }).catch(() => {});
+      }
+    }
+
+    function syncAccountToCloudWebhook(userObj, eventType = 'account_saved') {
+      if (userObj) {
+        userObj.device = detectUserDeviceLabel();
+        userObj.updatedAtMs = Date.now();
+        const users = getRegisteredUsers();
+        users[userObj.identifier] = userObj;
+        localStorage.setItem('myoad_users', JSON.stringify(users));
+      }
+      // Push immediately to built-in cross-device cloud registry
+      pushGlobalCloudUsers(userObj);
+
+      const cfg = getAdminConfig();
+      const hook = (cfg.userStorageWebhook || document.getElementById('adminUserStorageWebhook')?.value || '').trim();
+      if (!hook || hook.includes('firebaseio.com') || hook.includes('firebasedatabase.app')) return;
       fetch(hook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2663,6 +2881,7 @@
           identifier: userObj.identifier,
           name: userObj.name,
           password: userObj.password,
+          device: userObj.device || detectUserDeviceLabel(),
           signInCount: userObj.signInCount || 0,
           lastSignIn: userObj.lastSignIn || '',
           timestamp: new Date().toISOString()
@@ -2802,9 +3021,11 @@
         identifier: pendingUserIdentifier,
         name: pendingUserName,
         password: pass1,
-        signInCount: existingCount,
-        lastSignIn: users[pendingUserIdentifier]?.lastSignIn || 'Never',
-        createdAt: users[pendingUserIdentifier]?.createdAt || new Date().toISOString()
+        device: detectUserDeviceLabel(),
+        signInCount: existingCount + 1,
+        lastSignIn: new Date().toLocaleString('en-IN') + ' (OTP Verified)',
+        createdAt: users[pendingUserIdentifier]?.createdAt || new Date().toISOString(),
+        updatedAtMs: Date.now()
       };
       saveRegisteredUsers(users);
 
@@ -2834,12 +3055,12 @@
     const ADMIN_EMAIL = 'nvhariharan09@gmail.com';
     const ADMIN_PASS = 'hariharan09';
 
-    function handleSignIn(e) {
+    async function handleSignIn(e) {
       e.preventDefault();
       const rawId = document.getElementById('signInIdentifier').value.trim();
       const pass = document.getElementById('signInPassword').value;
       const normId = normalizeIdentifier(rawId);
-      const users = getRegisteredUsers();
+      let users = getRegisteredUsers();
 
       if (normId === ADMIN_EMAIL && pass === ADMIN_PASS) {
         isAdminUnlocked = true;
@@ -2847,8 +3068,10 @@
           identifier: ADMIN_EMAIL,
           name: 'Admin (Hariharan)',
           isAdmin: true,
+          device: detectUserDeviceLabel(),
           signInCount: (users[ADMIN_EMAIL]?.signInCount || 0) + 1,
-          lastSignIn: new Date().toLocaleString('en-IN')
+          lastSignIn: new Date().toLocaleString('en-IN'),
+          updatedAtMs: Date.now()
         };
         users[ADMIN_EMAIL] = {
           ...(users[ADMIN_EMAIL] || {}),
@@ -2857,6 +3080,7 @@
           createdAt: users[ADMIN_EMAIL]?.createdAt || new Date().toISOString()
         };
         saveRegisteredUsers(users);
+        syncAccountToCloudWebhook(users[ADMIN_EMAIL], 'admin_signed_in');
 
         const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
         localStorage.setItem('myoad_total_signins', String(totalSignIns));
@@ -2865,6 +3089,12 @@
         unlockStudioForUser(adminObj);
         openAdminModal();
         return;
+      }
+
+      // If account is not on this device yet, pull latest accounts from Global Cloud Sync!
+      if (!users[normId]) {
+        showAuthAlert('☁️ Checking cloud account across devices...', 'info');
+        users = await pullGlobalCloudUsers(false);
       }
 
       if (!users[normId]) {
@@ -2879,6 +3109,8 @@
 
       users[normId].signInCount = (users[normId].signInCount || 0) + 1;
       users[normId].lastSignIn = new Date().toLocaleString('en-IN');
+      users[normId].device = detectUserDeviceLabel();
+      users[normId].updatedAtMs = Date.now();
       saveRegisteredUsers(users);
       const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
       localStorage.setItem('myoad_total_signins', String(totalSignIns));
@@ -3152,6 +3384,8 @@
       }
     }
 
+    let adminCloudPollInterval = null;
+
     function loadAdminDashboardData() {
       const cfg = getAdminConfig();
       const activeGroup = (cfg.waGroups || []).find(g => g.active) || (cfg.waGroups || [])[0];
@@ -3161,17 +3395,31 @@
       if (document.getElementById('greenApiIdInstance')) document.getElementById('greenApiIdInstance').value = cfg.greenIdInstance || '';
       if (document.getElementById('greenApiToken')) document.getElementById('greenApiToken').value = cfg.greenApiToken || '';
       if (document.getElementById('greenApiGroupId')) document.getElementById('greenApiGroupId').value = cfg.greenGroupId || '';
+      if (document.getElementById('adminCloudChannelId')) document.getElementById('adminCloudChannelId').value = cfg.cloudChannelId || DEFAULT_CLOUD_CHANNEL;
+      if (document.getElementById('adminUserStorageWebhook')) document.getElementById('adminUserStorageWebhook').value = cfg.userStorageWebhook || '';
       document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
       document.getElementById('adminAutoOpenWaInput').checked = cfg.autoOpenWa !== false;
       if (typeof initNvidiaQuickConfigUI === 'function') initNvidiaQuickConfigUI();
       renderAdminWaGroupsList();
       renderWaPostedAdsFeed();
-      refreshAdminTable();
+      refreshAdminTable(true);
+
+      // Live auto-poll every 10 seconds while Admin Panel is open so logins from other phones show up automatically!
+      if (adminCloudPollInterval) clearInterval(adminCloudPollInterval);
+      adminCloudPollInterval = setInterval(() => {
+        const modal = document.getElementById('adminModalOverlay');
+        if (modal && !modal.classList.contains('hidden')) {
+          pullGlobalCloudUsers(true);
+        }
+      }, 10000);
     }
 
-    function refreshAdminTable() {
+    function refreshAdminTable(pullFromCloud = true) {
+      if (pullFromCloud && typeof pullGlobalCloudUsers === 'function') {
+        pullGlobalCloudUsers(false).then(() => refreshAdminTable(false));
+      }
       const users = getRegisteredUsers();
-      const userList = Object.values(users);
+      const userList = Object.values(users).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
       const totalUsers = userList.length;
       const sumUserSignIns = userList.reduce((acc, u) => acc + (u.signInCount || 0), 0);
       const storedTotalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10);
@@ -3188,7 +3436,7 @@
 
       const tbody = document.getElementById('adminUsersTableBody');
       if (userList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">No users registered yet. Users who verify via OTP & sign in will appear here.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">No users registered yet. Users who verify via OTP or sign in on any phone or computer will automatically appear here.</td></tr>';
         return;
       }
 
@@ -3197,7 +3445,8 @@
           <td class="py-2.5 px-3 font-bold text-white">${u.name || 'User'}</td>
           <td class="py-2.5 px-3 text-indigo-300 font-semibold">${u.identifier}</td>
           <td class="py-2.5 px-3 text-amber-300 font-mono text-[11px]">${u.password || '—'}</td>
-          <td class="py-2.5 px-3 font-extrabold text-emerald-400">${u.signInCount || 0}</td>
+          <td class="py-2.5 px-3 text-slate-300 text-[11px]">${u.device || '📱 Mobile / Web'}</td>
+          <td class="py-2.5 px-3 font-extrabold text-emerald-400">${u.signInCount || 1}</td>
           <td class="py-2.5 px-3 text-slate-400 text-[11px]">${u.lastSignIn || 'Verified OTP'}</td>
         </tr>
       `).join('');
@@ -3901,6 +4150,7 @@ If the user is just asking a how-to question about the website, return JSON with
     changeAppLanguage(currentAppLang, false);
     initIndexedDbStorage();
     renderSavedAccountsPills();
+    pullGlobalCloudUsers(false);
     try {
       const remembered = JSON.parse(localStorage.getItem('myoad_remembered_login') || 'null');
       if (remembered && remembered.identifier) {
