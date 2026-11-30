@@ -328,6 +328,9 @@
       <button id="pwaInstallBtn" type="button" onclick="triggerPwaInstall()" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg transition">
         <span>📲</span> <span>Install App</span>
       </button>
+      <a id="headerWhatsappChannelBtn" href="https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A" target="_blank" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/25 to-teal-500/25 border border-emerald-400/50 text-emerald-200 hover:from-emerald-500/35 hover:to-teal-500/35 text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+        <span>📢</span> <span id="headerWhatsappChannelText">Follow WhatsApp Channel</span>
+      </a>
       <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
         <span>💬</span> <span id="headerWhatsappText">Join WhatsApp Group</span>
       </a>
@@ -377,6 +380,9 @@
         <button onclick="useSneakerExamplePrompt()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">
           👟 Try Sneaker Campaign Prompt
         </button>
+        <a href="https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 transition">
+          <span>📢</span> Follow Make Your Own AD Channel on WhatsApp
+        </a>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-4">
@@ -1133,8 +1139,18 @@
     </div>
   </section>
 
-  <footer class="border-t border-slate-800 bg-slate-950 px-6 py-5 text-center text-xs text-slate-500">
-    © 2026 Make Your Own AD — AI Ad Lab Studio (<code class="text-indigo-400">in.makeyourownad.app</code>). <a href="./privacy-policy.html" class="text-indigo-400 hover:underline ml-2 font-semibold">Privacy Policy</a> • Google Play Store PWA Ready ✨
+  <footer class="border-t border-slate-800 bg-slate-950 px-6 py-5 text-center text-xs text-slate-500 space-y-2">
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href="https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A" target="_blank" class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 font-extrabold text-xs inline-flex items-center gap-1.5 transition">
+        <span>📢</span> Follow the Make Your Own AD channel on WhatsApp ↗
+      </a>
+      <a href="https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2" target="_blank" class="px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 font-bold text-xs inline-flex items-center gap-1.5 transition">
+        <span>💬</span> Join Official WhatsApp Group ↗
+      </a>
+    </div>
+    <div>
+      © 2026 Make Your Own AD — AI Ad Lab Studio (<code class="text-indigo-400">in.makeyourownad.app</code>). <a href="./privacy-policy.html" class="text-indigo-400 hover:underline ml-2 font-semibold">Privacy Policy</a> • Google Play Store PWA Ready ✨
+    </div>
   </footer>
 
 
@@ -2389,7 +2405,7 @@
       const subheadVal = document.getElementById('subheadInput').value.trim();
       const priceVal = document.getElementById('priceInput').value.trim();
       const caption = document.getElementById('socialCaptionInput').value;
-      const waPostMessage = `🎬 *VIDEO AD: ${brandVal} — ${headlineVal}*\n${subheadVal}\n🏷️ *${priceVal}*\n\n${caption}\n\n👉 Join Group: ${primaryGroup.link}`;
+      const waPostMessage = `🎬 *VIDEO AD: ${brandVal} — ${headlineVal}*\n${subheadVal}\n🏷️ *${priceVal}*\n\n${caption}\n\n📢 Follow the Make Your Own AD channel on WhatsApp: https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A\n👉 Join Group: https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2`;
 
       if (navigator.clipboard) {
         navigator.clipboard.writeText(waPostMessage).catch(() => {});
@@ -2449,7 +2465,7 @@
       const headlineVal = document.getElementById('headlineInput').value.trim();
       const subheadVal = document.getElementById('subheadInput').value.trim();
       const priceVal = document.getElementById('priceInput').value.trim();
-      const waPostMessage = `📢 *${brandVal} — ${headlineVal}*\n${subheadVal}\n🏷️ *${priceVal}*\n\n${caption}\n\n👉 Join Group: ${primaryGroup.link}`;
+      const waPostMessage = `📢 *${brandVal} — ${headlineVal}*\n${subheadVal}\n🏷️ *${priceVal}*\n\n${caption}\n\n📢 Follow the Make Your Own AD channel on WhatsApp: https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A\n👉 Join Group: https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2`;
 
       if (navigator.clipboard) {
         navigator.clipboard.writeText(waPostMessage).catch(() => {});
@@ -3260,6 +3276,13 @@
     function getAdminConfig() {
       const defaultGroups = [
         {
+          id: 'grp_channel_official',
+          name: 'Make Your Own AD Official WhatsApp Channel',
+          link: 'https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A',
+          webhook: '',
+          active: true
+        },
+        {
           id: 'grp_default',
           name: 'Make Your Own AD Official Group',
           link: 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2',
@@ -3275,6 +3298,16 @@
             parsed.waGroups.forEach(g => {
               if (!g.link || g.link === 'https://chat.whatsapp.com/') g.link = 'https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2';
             });
+            const hasOfficialChannel = parsed.waGroups.some(g => g.link && g.link.includes('0029VbDfsm2GehESofqReJ3A'));
+            if (!hasOfficialChannel) {
+              parsed.waGroups.unshift({
+                id: 'grp_channel_official',
+                name: 'Make Your Own AD Official WhatsApp Channel',
+                link: 'https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A',
+                webhook: '',
+                active: true
+              });
+            }
           }
         }
         if (!parsed) {
