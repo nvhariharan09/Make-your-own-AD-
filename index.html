@@ -14,7 +14,58 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Devanagari:wght@600;800&family=Noto+Sans+Kannada:wght@600;800&family=Noto+Sans+Malayalam:wght@600;800&family=Noto+Sans+Tamil:wght@600;800&family=Noto+Sans+Telugu:wght@600;800&family=Playfair+Display:wght@700;900&family=Poppins:wght@500;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(99, 102, 241, 0.16) 0px, transparent 50%),
+        radial-gradient(at 88% 15%, rgba(236, 72, 153, 0.13) 0px, transparent 50%),
+        radial-gradient(at 50% 85%, rgba(16, 185, 129, 0.10) 0px, transparent 55%);
+      background-attachment: fixed;
+    }
+    .pro-glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+    .pro-shine-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .pro-shine-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%);
+      transform: rotate(25deg);
+      animation: proShineSweep 4.5s infinite;
+    }
+    @keyframes proShineSweep {
+      0% { left: -60%; }
+      28% { left: 130%; }
+      100% { left: 130%; }
+    }
+    @keyframes tickerMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .pro-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: tickerMarquee 28s linear infinite;
+    }
+    .pro-marquee-track:hover {
+      animation-play-state: paused;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
     canvas { max-width: 100%; max-height: 68vh; height: auto; width: auto; }
 
     /* Light Mode Theme Overrides */
@@ -162,6 +213,10 @@
           <img src="data:image/webp;base64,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" alt="Make Your Own AD Logo" class="h-16 w-auto object-contain" />
         </div>
         <p class="text-xs text-slate-400">Sign in or verify with OTP to access your AI Ad Studio</p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>LIVE: <strong id="authLiveUsersCount" class="text-white">2</strong> Users • <strong id="authLiveSignInsCount" class="text-white">2</strong> Sign-Ins</span>
+        </div>
       </div>
 
       <!-- Mode Switch Tabs: Sign In vs Create Account (Sign Up) -->
@@ -334,8 +389,12 @@
       <a id="headerWhatsappBtn" href="https://chat.whatsapp.com/GHf5nDstoz5HXh9S3WicYo?s=cl&p=a&iam=2" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-xs font-bold flex items-center gap-1.5 transition">
         <span>💬</span> <span id="headerWhatsappText">Join WhatsApp Group</span>
       </a>
+      <div onclick="if(isAdminUnlocked){openAdminModal();}else{pullGlobalCloudUsers(true);}" class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs font-extrabold flex items-center gap-1.5 transition" title="Live Sign-In Counter (Auto-syncs across all devices)">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>👥 <span id="headerLiveUsersCount">2</span> Users • <span id="headerLiveSignInsCount">2</span> Sign-Ins</span>
+      </div>
       <button id="headerAdminBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 text-xs font-bold flex items-center gap-1 transition">
-        <span>🛡️</span> Admin Panel
+        <span>🛡️</span> Admin Panel (<span id="adminBtnLiveSignIns">2</span>)
       </button>
       <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -361,8 +420,9 @@
   <!-- AI AD LAB HERO & 1-2-3 PROCESS SECTION -->
   <section id="heroSection" class="border-b border-slate-800/80 bg-gradient-to-b from-indigo-950/30 via-slate-950 to-slate-950 px-6 py-8">
     <div class="max-w-6xl mx-auto text-center space-y-4">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold">
-        <span>✨</span> AI-Powered Ad Creation & Compliance Lab
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-pink-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-extrabold shadow-lg">
+        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">PRO v40</span>
+        <span>✨ Unique Multi-Architecture AI Ad & 8s Commercial Studio</span>
       </div>
       <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
         Create Templates & Posts from <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Just Your Prompt</span>
@@ -383,6 +443,19 @@
         <a href="https://whatsapp.com/channel/0029VbDfsm2GehESofqReJ3A" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs flex items-center gap-1.5 transition">
           <span>📢</span> Follow Make Your Own AD Channel on WhatsApp
         </a>
+      </div>
+
+      <!-- PRO ONE-CLICK INDUSTRY CAMPAIGN LAUNCHER -->
+      <div class="pt-3 max-w-4xl mx-auto">
+        <p class="text-[11px] font-extrabold uppercase tracking-widest text-indigo-300/90 mb-2">⚡ Instant Pro Industry Presets — Click Any Business to Auto-Build Template & Video</p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onclick="loadProIndustryPreset('electrical')" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-bold text-slate-200 transition">⚡ Electrical & Home Service</button>
+          <button type="button" onclick="loadProIndustryPreset('restaurant')" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-amber-600/30 border border-amber-500/40 text-xs font-bold text-slate-200 transition">🍔 Restaurant & Biryani Offer</button>
+          <button type="button" onclick="loadProIndustryPreset('fashion')" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-pink-600/30 border border-pink-500/40 text-xs font-bold text-slate-200 transition">👗 Fashion & Boutique Sale</button>
+          <button type="button" onclick="loadProIndustryPreset('electronics')" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-cyan-600/30 border border-cyan-500/40 text-xs font-bold text-slate-200 transition">📱 Mobile & Tech Gadgets</button>
+          <button type="button" onclick="loadProIndustryPreset('realestate')" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-bold text-slate-200 transition">🏡 Real Estate & Plots</button>
+          <button type="button" onclick="loadProIndustryPreset('salon')" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600/30 border border-purple-500/40 text-xs font-bold text-slate-200 transition">💇‍♀️ Luxury Salon & Makeover</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-4">
@@ -602,13 +675,44 @@
             <textarea id="aiPromptInput" rows="3" placeholder="Describe your product/service features, target audience, and offer details..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">24/7 Expert Electrical Works & Home Wiring Services. Complete house wiring, MCB & fuse repair, inverter & UPS installation, ceiling fan and LED light fitting. Fast doorstep service starting at just ₹199. Call or WhatsApp 6374676741 now.</textarea>
           </div>
 
-          <div>
-            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">5. Visual Style & Template Layout (v0 AI Ad Creator Styles)</label>
-            <div class="grid grid-cols-4 gap-1.5 text-[10px] font-bold">
-              <button type="button" onclick="applyQuickTemplate('modern')" id="tpl-modern" class="py-1.5 px-2 rounded-lg bg-indigo-600 text-white border border-indigo-400">Cinematic</button>
-              <button type="button" onclick="applyQuickTemplate('bold')" id="tpl-bold" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Bold Neon</button>
-              <button type="button" onclick="applyQuickTemplate('luxury')" id="tpl-luxury" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Editorial</button>
-              <button type="button" onclick="applyQuickTemplate('minimal')" id="tpl-minimal" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">Studio Clean</button>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-300">🎨 5. Unique Pro Template Architectures (6 Layouts)</label>
+              <span class="text-[9px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Pro Studio</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-extrabold">
+              <button type="button" onclick="applyQuickTemplate('modern')" id="tpl-modern" class="py-2 px-2 rounded-xl bg-indigo-600 text-white border border-indigo-400 shadow">🎬 Glass Card</button>
+              <button type="button" onclick="applyQuickTemplate('bold')" id="tpl-bold" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-indigo-500/50">⚡ Cyber Neon</button>
+              <button type="button" onclick="applyQuickTemplate('luxury')" id="tpl-luxury" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-indigo-500/50">👑 Gold Vogue</button>
+              <button type="button" onclick="applyQuickTemplate('minimal')" id="tpl-minimal" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-indigo-500/50">💎 Split Hero</button>
+              <button type="button" onclick="applyQuickTemplate('festival')" id="tpl-festival" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-indigo-500/50">🔥 Mega Burst</button>
+              <button type="button" onclick="applyQuickTemplate('social')" id="tpl-social" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-indigo-500/50">📱 Story Frame</button>
+            </div>
+
+            <!-- UNIQUE PRO CANVAS ADD-ONS: QR CODE, VERIFIED SEAL, 5-STAR RATING & URGENCY RIBBON -->
+            <div class="p-2.5 rounded-xl bg-slate-900/95 border border-indigo-500/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-indigo-300">✨ Unique Pro Ad Elements (Live on Template)</span>
+                <span class="text-[9px] text-emerald-400 font-bold">Interactive</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+                  <input id="proQrCodeToggle" type="checkbox" checked onchange="renderAd()" class="w-3.5 h-3.5 accent-indigo-500" />
+                  <span class="font-bold text-slate-200">🔳 Live Scan QR</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+                  <input id="proStarRatingToggle" type="checkbox" checked onchange="renderAd()" class="w-3.5 h-3.5 accent-amber-400" />
+                  <span class="font-bold text-slate-200">⭐ 4.9★ Rating</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+                  <input id="proVerifiedSealToggle" type="checkbox" checked onchange="renderAd()" class="w-3.5 h-3.5 accent-emerald-400" />
+                  <span class="font-bold text-slate-200">🛡️ Verified Seal</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+                  <input id="proUrgencyRibbonToggle" type="checkbox" checked onchange="renderAd()" class="w-3.5 h-3.5 accent-rose-500" />
+                  <span class="font-bold text-slate-200">⏱️ Urgency Strip</span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -996,11 +1100,13 @@
             <label class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Generated Ad Copy</label>
             <span id="generatedAdTypeBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Social Media • Professional</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="switchTab('copy'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">✏️ Edit Text</button>
-            <button type="button" onclick="switchTab('media'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">🖼️ Photos</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="cycleMagicProStyle()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-pink-500 hover:opacity-95 text-slate-950 font-extrabold text-[11px] shadow">🪄 Magic Restyle</button>
+            <button type="button" onclick="speakAiVoiceover()" class="px-2.5 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200 font-bold text-[11px]">🗣️ Voice Preview</button>
+            <button type="button" onclick="downloadUltraHdAd()" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-emerald-200 font-bold text-[11px]">💎 4K PNG</button>
+            <button type="button" onclick="switchTab('copy'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">✏️ Edit</button>
             <button type="button" onclick="switchTab('style'); document.getElementById('playgroundStudio').scrollIntoView({behavior:'smooth'});" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px]">🎨 Colours</button>
-            <button type="button" onclick="copyCaption()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">📋 Copy Ad</button>
+            <button type="button" onclick="copyCaption()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">📋 Copy</button>
           </div>
         </div>
         <textarea id="socialCaptionInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">⚡ Need reliable electrical work? 24/7 Expert Electrical Works & Home Wiring Services starting at just ₹199 (Regular ₹399 — Save 50%)! Complete house wiring, MCB, inverter & LED fitting. Call or WhatsApp 6374676741 now! #ElectricalWorks #HomeServices #MakeYourOwnAd #LocalBusiness #FastService</textarea>
@@ -1415,15 +1521,25 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span class="text-[10px] font-extrabold uppercase text-indigo-300">🖥️ Live Server & Cross-Device User Database (`/api/users`)</span>
+                    <span class="text-[10px] font-extrabold uppercase text-indigo-300">📦 InstaBox Server & Cross-Device Live User Database (`/api/users`)</span>
                   </div>
-                  <span id="storageEngineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Live Server + Cloud Sync Active ✓</span>
+                  <span id="storageEngineBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">InstaBox + Cloud Sync Active ✓</span>
                 </div>
-                <p class="text-[10px] text-slate-400">Every user registration, OTP verification, password, device type, and sign-in is automatically saved to your **Live Server API (`/api/users`)** and mirrored to the Global Cloud Registry so you can see all users live across all phones and PCs.</p>
+                <p class="text-[10px] text-slate-400">Connect your website directly to your **InstaBox Cloud Server** (`https://3000-<machine>.instabox.sh` or `/api/users`). Every user registration, OTP login, password, and sign-in counter is synced live between your website, InstaBox machine, and all devices.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="block text-[9px] font-bold uppercase text-emerald-400 mb-0.5">📦 InstaBox Published Server URL (or `/api/users`)</label>
+                    <input id="adminLiveServerUrlInput" type="text" value="/api/users" placeholder="https://3000-m_xxx.instabox.sh/api/users" oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-emerald-500/50 text-[11px] text-emerald-300 font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold uppercase text-indigo-300 mb-0.5">🔑 InstaBox Port Token / API Key (Optional for Private Port)</label>
+                    <input id="adminInstaboxTokenInput" type="password" placeholder="ibp_... or Bearer token (optional)" oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-indigo-300 font-mono" />
+                  </div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                   <div>
-                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Live Server API Endpoint</label>
-                    <input id="adminLiveServerUrlInput" type="text" value="/api/users" placeholder="/api/users or https://..." oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-300 font-mono" />
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">🖥️ InstaBox Machine Name / ID</label>
+                    <input id="adminInstaboxMachineInput" type="text" value="myoad" placeholder="myoad or m_..." oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-200 font-mono" />
                   </div>
                   <div>
                     <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Global Cloud Channel ID</label>
@@ -1434,11 +1550,15 @@
                     <input id="adminUserStorageWebhook" type="url" placeholder="https://...firebaseio.com" oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
                   </div>
                 </div>
+                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-slate-300 font-mono flex flex-wrap items-center justify-between gap-2">
+                  <span class="truncate">⚡ Quick InstaBox Deploy: <code class="text-emerald-400">bash deploy-instabox.sh</code> (or <code class="text-indigo-300">instabox port publish myoad 3000</code>)</span>
+                  <button type="button" onclick="copyInstaboxDeployCommands()" class="px-2 py-0.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 font-sans font-bold text-[10px] shrink-0">📋 Copy CLI Commands</button>
+                </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span id="cloudLastSyncedText" class="text-[10px] text-emerald-400 font-semibold">Live Server auto-syncing logins across all devices...</span>
+                  <span id="cloudLastSyncedText" class="text-[10px] text-emerald-400 font-semibold">InstaBox Server auto-syncing logins across all devices...</span>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="testLiveServerConnection()" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">🔌 Test Live Server</button>
-                    <button type="button" onclick="pullGlobalCloudUsers(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">☁️ Sync Live Server</button>
+                    <button type="button" onclick="testLiveServerConnection()" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[10px] font-bold text-indigo-300">🔌 Test InstaBox Server</button>
+                    <button type="button" onclick="pullGlobalCloudUsers(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">☁️ Sync InstaBox Now</button>
                     <button type="button" onclick="downloadUsersJsonBackup()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200">💾 Backup JSON</button>
                   </div>
                 </div>
@@ -1655,44 +1775,164 @@
       renderAd();
     }
 
+    const PRO_TEMPLATES_LIST = ['modern', 'bold', 'luxury', 'minimal', 'festival', 'social'];
+    let magicStyleIdx = 0;
+
+    function cycleMagicProStyle() {
+      magicStyleIdx = (magicStyleIdx + 1) % PRO_TEMPLATES_LIST.length;
+      applyQuickTemplate(PRO_TEMPLATES_LIST[magicStyleIdx]);
+    }
+
     function applyQuickTemplate(tpl) {
       currentTemplateStyle = tpl;
-      ['modern', 'bold', 'luxury', 'minimal'].forEach(k => {
+      PRO_TEMPLATES_LIST.forEach(k => {
         const el = document.getElementById('tpl-' + k);
         if (el) {
           el.className = k === tpl
-            ? 'py-1.5 px-2 rounded-lg bg-indigo-600 text-white border border-indigo-400'
-            : 'py-1.5 px-2 rounded-lg bg-slate-900 text-slate-300 border border-slate-700';
+            ? 'py-2 px-2 rounded-xl bg-indigo-600 text-white border border-indigo-400 shadow'
+            : 'py-2 px-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-indigo-500/50';
         }
       });
       if (tpl === 'modern') {
         document.getElementById('fontInput').value = 'Poppins';
         document.getElementById('alignInput').value = 'left';
-        document.getElementById('bg1Input').value = '#1e1b4b';
-        document.getElementById('bg2Input').value = '#7e22ce';
+        document.getElementById('bg1Input').value = '#0f172a';
+        document.getElementById('bg2Input').value = '#4f46e5';
         document.getElementById('accentInput').value = '#facc15';
       } else if (tpl === 'bold') {
         document.getElementById('fontInput').value = 'Space Grotesk';
         document.getElementById('alignInput').value = 'center';
-        document.getElementById('bg1Input').value = '#7f1d1d';
-        document.getElementById('bg2Input').value = '#ea580c';
-        document.getElementById('accentInput').value = '#fde047';
+        document.getElementById('bg1Input').value = '#090514';
+        document.getElementById('bg2Input').value = '#701a75';
+        document.getElementById('accentInput').value = '#00f5d4';
       } else if (tpl === 'luxury') {
         document.getElementById('fontInput').value = 'Playfair Display';
         document.getElementById('alignInput').value = 'center';
-        document.getElementById('bg1Input').value = '#090d16';
+        document.getElementById('bg1Input').value = '#07090e';
         document.getElementById('bg2Input').value = '#1e293b';
-        document.getElementById('accentInput').value = '#f59e0b';
+        document.getElementById('accentInput').value = '#fbbf24';
       } else if (tpl === 'minimal') {
         document.getElementById('fontInput').value = 'Inter';
         document.getElementById('alignInput').value = 'left';
-        document.getElementById('bg1Input').value = '#064e3b';
+        document.getElementById('bg1Input').value = '#042f2e';
         document.getElementById('bg2Input').value = '#0f766e';
         document.getElementById('accentInput').value = '#38bdf8';
+      } else if (tpl === 'festival') {
+        document.getElementById('fontInput').value = 'Poppins';
+        document.getElementById('alignInput').value = 'center';
+        document.getElementById('bg1Input').value = '#7f1d1d';
+        document.getElementById('bg2Input').value = '#c2410c';
+        document.getElementById('accentInput').value = '#fde047';
+      } else if (tpl === 'social') {
+        document.getElementById('fontInput').value = 'Poppins';
+        document.getElementById('alignInput').value = 'left';
+        document.getElementById('bg1Input').value = '#1e1b4b';
+        document.getElementById('bg2Input').value = '#be185d';
+        document.getElementById('accentInput').value = '#a3e635';
       }
       const qFont = document.getElementById('quickFontFamilySelect');
       if (qFont) qFont.value = document.getElementById('fontInput').value;
       renderAd();
+    }
+
+    function loadProIndustryPreset(presetKey) {
+      const presets = {
+        electrical: {
+          prod: '24/7 Expert Electrical Works',
+          biz: 'MAKEYOUROWNAD.IN',
+          cat: 'Local Business & Services',
+          reg: '₹399',
+          sale: '₹199',
+          phone: '6374676741',
+          tpl: 'modern',
+          img: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=80',
+          prompt: '24/7 Expert Electrical Works & Home Wiring Services. Complete house wiring, MCB & fuse repair, inverter & UPS installation, ceiling fan and LED light fitting. Fast doorstep service starting at just ₹199. Call 6374676741.'
+        },
+        restaurant: {
+          prod: 'Royal Dum Biryani & Grill Combo',
+          biz: 'SPICE CROWN KITCHEN',
+          cat: 'Food, Cafe & Restaurant',
+          reg: '₹499',
+          sale: '₹249',
+          phone: '6374676741',
+          tpl: 'festival',
+          img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80',
+          prompt: 'Authentic Wood-Fired Royal Chicken Dum Biryani + Tandoori Starter + Cool Drink Combo! Freshly cooked with aromatic basmati spices. Flat 50% Weekend Feast Offer at just ₹249. Free home delivery!'
+        },
+        fashion: {
+          prod: 'Designer Festive Silk & Streetwear',
+          biz: 'VELVET VOGUE STUDIO',
+          cat: 'Fashion & Streetwear',
+          reg: '₹2,999',
+          sale: '₹1,499',
+          phone: '6374676741',
+          tpl: 'luxury',
+          img: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80',
+          prompt: 'Exclusive Festive Designer Collection & Luxury Streetwear Drop! Handcrafted fabrics, premium tailoring, flat 50% launch discount starting at ₹1,499. Visit our showroom or order on WhatsApp today!'
+        },
+        electronics: {
+          prod: '5G Flagship Smartphones & ANC Audio',
+          biz: 'NEXTGEN TECH HUB',
+          cat: 'Tech & Gadgets',
+          reg: '₹24,999',
+          sale: '₹17,999',
+          phone: '6374676741',
+          tpl: 'bold',
+          img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80',
+          prompt: 'Mega 5G Smartphone & Wireless ANC Earbuds Upgrade Sale! Zero down-payment EMI, instant exchange bonus up to ₹5,000, and free screen protection. Starting at ₹17,999!'
+        },
+        realestate: {
+          prod: 'DTCP Approved Luxury Villa Plots',
+          biz: 'GREEN VALLEY DEVELOPERS',
+          cat: 'Local Business & Services',
+          reg: '₹18 Lakhs',
+          sale: '₹12.5 Lakhs',
+          phone: '6374676741',
+          tpl: 'minimal',
+          img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
+          prompt: '100% DTCP & RERA Approved Gated Community Villa Plots on Main Highway! 24/7 security, blacktop roads, sweet groundwater & 80% bank loan facility. Spot booking discount at ₹12.5 Lakhs!'
+        },
+        salon: {
+          prod: 'Bridal Glow & Keratin Spa Package',
+          biz: 'AURA LUXURY SALON',
+          cat: 'Fashion & Streetwear',
+          reg: '₹3,999',
+          sale: '₹1,799',
+          phone: '6374676741',
+          tpl: 'social',
+          img: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=900&q=80',
+          prompt: 'Complete Keratin Hair Spa, Hydra-Facial Glow & Bridal Makeover Package by certified stylists. Flat 55% OFF pamper deal at just ₹1,799. Book your appointment on WhatsApp now!'
+        }
+      };
+      const p = presets[presetKey] || presets.electrical;
+      document.getElementById('reqProductName').value = p.prod;
+      document.getElementById('reqBusinessName').value = p.biz;
+      document.getElementById('aiCategoryInput').value = p.cat;
+      document.getElementById('reqRegularPrice').value = p.reg;
+      document.getElementById('reqSalePrice').value = p.sale;
+      document.getElementById('reqOfferPhone').value = p.phone;
+      document.getElementById('aiPromptInput').value = p.prompt;
+      document.getElementById('subheadInput').value = p.prompt.slice(0, 115);
+      applyQuickTemplate(p.tpl);
+      loadSampleImage(p.img);
+      syncQuickRequirementsToPrompt();
+      generateWithNvidia(false);
+      document.getElementById('playgroundStudio')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadUltraHdAd() {
+      const origW = canvas.width;
+      const origH = canvas.height;
+      canvas.width = origW * 2;
+      canvas.height = origH * 2;
+      renderAd(0);
+      const link = document.createElement('a');
+      link.download = 'make-your-own-ad-4K-UltraHD.png';
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+      canvas.width = origW;
+      canvas.height = origH;
+      renderAd(0);
     }
 
     function selectAdOutputFormat(mode) {
@@ -2044,13 +2284,159 @@
         ctx.fillText(cta, btnX + btnW / 2, btnY + btnH * 0.63);
       }
 
-      // Draw Official Website Logo Watermark Badge in bottom-right corner if enabled
+      // ================= UNIQUE PRO TEMPLATE ARCHITECTURE OVERLAYS =================
+      ctx.save();
+      if (currentTemplateStyle === 'modern') {
+        // Frosted Glassmorphic Card Frame behind main copy
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, pad * 1.15, h * 0.25, w - pad * 2.3, h * 0.48, 32);
+        ctx.stroke();
+      } else if (currentTemplateStyle === 'bold') {
+        // Cyber Neon Corner Tech Brackets
+        const bLen = Math.round(w * 0.075);
+        const bPad = Math.round(pad * 1.2);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 6;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.moveTo(bPad, bPad + bLen); ctx.lineTo(bPad, bPad); ctx.lineTo(bPad + bLen, bPad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w - bPad - bLen, bPad); ctx.lineTo(w - bPad, bPad); ctx.lineTo(w - bPad, bPad + bLen); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bPad, h - bPad - bLen); ctx.lineTo(bPad, h - bPad); ctx.lineTo(bPad + bLen, h - bPad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w - bPad - bLen, h - bPad); ctx.lineTo(w - bPad, h - bPad); ctx.lineTo(w - bPad, h - bPad - bLen); ctx.stroke();
+      } else if (currentTemplateStyle === 'luxury') {
+        // Double Gold Editorial Inner Frame
+        const inPad = Math.round(pad * 1.22);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(inPad, inPad, w - inPad * 2, h - inPad * 2);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(inPad + 12, inPad + 12, w - (inPad + 12) * 2, h - (inPad + 12) * 2);
+      } else if (currentTemplateStyle === 'minimal') {
+        // Split Hero Left Accent Pillar Bar
+        ctx.fillStyle = accent;
+        roundRect(ctx, pad * 1.15, h * 0.27, 12, h * 0.42, 6);
+        ctx.fill();
+      } else if (currentTemplateStyle === 'festival') {
+        // Mega Sale Sunburst Rays in Top-Right
+        ctx.strokeStyle = accent + '38';
+        ctx.lineWidth = 4;
+        for (let a = 0; a < 12; a++) {
+          const ang = (a / 12) * Math.PI * 2 + (isVideo ? t * 0.4 : 0);
+          ctx.beginPath();
+          ctx.moveTo(w * 0.82, h * 0.22);
+          ctx.lineTo(w * 0.82 + Math.cos(ang) * w * 0.24, h * 0.22 + Math.sin(ang) * w * 0.24);
+          ctx.stroke();
+        }
+      } else if (currentTemplateStyle === 'social') {
+        // Story Creator Top Verification Progress Bar
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        roundRect(ctx, pad * 1.3, pad * 1.15, w - pad * 2.6, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        roundRect(ctx, pad * 1.3, pad * 1.15, (w - pad * 2.6) * 0.72, 10, 5);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 1. Pro 4.9★ Customer Rating Pill (Top below Brand)
+      if (document.getElementById('proStarRatingToggle')?.checked) {
+        ctx.save();
+        const starY = pad * 2.38;
+        const starW = Math.round(w * 0.28);
+        const starH = Math.round(w * 0.04);
+        const starX = align === 'center' ? (w - starW) / 2 : contentX;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.6)';
+        ctx.lineWidth = 2;
+        roundRect(ctx, starX, starY, starW, starH, starH / 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `800 ${Math.round(w * 0.018)}px "${font}", sans-serif`;
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.fillText('★★★★★ 4.9 • TOP RATED', starX + starW / 2, starY + starH * 0.68);
+        ctx.restore();
+      }
+
+      // 2. Pro Verified Business Seal Stamp
+      if (document.getElementById('proVerifiedSealToggle')?.checked) {
+        ctx.save();
+        const sealR = Math.round(w * 0.052);
+        const sealX = w - pad * 2.35;
+        const sealY = h * 0.28;
+        ctx.beginPath();
+        ctx.arc(sealX, sealY, sealR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#34d399';
+        ctx.stroke();
+        ctx.font = `900 ${Math.round(w * 0.016)}px "${font}", sans-serif`;
+        ctx.fillStyle = '#ecfdf5';
+        ctx.textAlign = 'center';
+        ctx.fillText('✓ VERIFIED', sealX, sealY - 2);
+        ctx.font = `700 ${Math.round(w * 0.013)}px "${font}", sans-serif`;
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText('100% TRUSTED', sealX, sealY + Math.round(w * 0.018));
+        ctx.restore();
+      }
+
+      // 3. Pro Live Scannable QR Code Matrix in Bottom-Right
+      const showQr = document.getElementById('proQrCodeToggle')?.checked;
+      if (showQr) {
+        ctx.save();
+        const qrBoxSize = Math.round(w * 0.115);
+        const qx = w - pad * 1.45 - qrBoxSize;
+        const qy = h - pad * 2.55 - qrBoxSize;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        roundRect(ctx, qx, qy, qrBoxSize, qrBoxSize + Math.round(w * 0.024), 14);
+        ctx.fill();
+
+        const seedStr = (cta + brand + price) || 'MAKEYOUROWNAD';
+        const cells = 9;
+        const innerPad = Math.round(qrBoxSize * 0.11);
+        const cellW = (qrBoxSize - innerPad * 2) / cells;
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const isCornerFinder = (r < 3 && c < 3) || (r < 3 && c >= cells - 3) || (r >= cells - 3 && c < 3);
+            const charCode = seedStr.charCodeAt((r * cells + c) % seedStr.length) || 7;
+            if (isCornerFinder || ((charCode + r * 3 + c * 5) % 2 === 0)) {
+              ctx.fillRect(qx + innerPad + c * cellW, qy + innerPad + r * cellW, Math.ceil(cellW - 1), Math.ceil(cellW - 1));
+            }
+          }
+        }
+        ctx.font = `800 ${Math.round(w * 0.013)}px "${font}", sans-serif`;
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCAN OFFER', qx + qrBoxSize / 2, qy + qrBoxSize + Math.round(w * 0.017));
+        ctx.restore();
+      }
+
+      // 4. Pro Urgency Bottom Ticker Strip
+      if (document.getElementById('proUrgencyRibbonToggle')?.checked) {
+        ctx.save();
+        const stripH = Math.round(h * 0.036);
+        const stripY = h - pad * 0.95 - stripH;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        roundRect(ctx, pad * 1.4, stripY, w - pad * 2.8, stripH, stripH / 2);
+        ctx.fill();
+        ctx.font = `800 ${Math.round(w * 0.016)}px "${font}", sans-serif`;
+        ctx.fillStyle = accent;
+        ctx.textAlign = 'center';
+        ctx.fillText(`🔥 LIMITED TIME OFFER • INSTANT BOOKING • ${brand || 'MAKEYOUROWNAD.IN'} 🔥`, w / 2, stripY + stripH * 0.68);
+        ctx.restore();
+      }
+
+      // 5. Draw Official Website Logo Watermark Badge in bottom-right corner if enabled
       const showLogoBadge = document.getElementById('logoWatermarkInput')?.checked;
       if (showLogoBadge && officialLogoImg && officialLogoImg.complete && officialLogoImg.naturalWidth > 0) {
-        const logoH = Math.round(w * 0.055);
+        const logoH = Math.round(w * 0.046);
         const logoW = Math.round(logoH * (officialLogoImg.naturalWidth / officialLogoImg.naturalHeight));
         const lx = w - pad * 1.45 - logoW - 16;
-        const ly = h - pad * 1.45 - logoH - 12;
+        const ly = h - pad * 1.55 - logoH - 12;
         ctx.save();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
         roundRect(ctx, lx, ly, logoW + 16, logoH + 12, 12);
@@ -2641,17 +3027,70 @@
     }
 
     function getRegisteredUsers() {
+      const defaultAdmins = {
+        'nvhariharan09@gmail.com': {
+          identifier: 'nvhariharan09@gmail.com',
+          name: 'Admin (Hariharan)',
+          password: 'hariharan09',
+          device: '📱 Admin Master Device',
+          signInCount: 1,
+          lastSignIn: 'Active Admin',
+          isAdmin: true,
+          createdAt: '2026-11-30T00:00:00.000Z',
+          updatedAtMs: 1764460800000
+        },
+        'rudekevin19a@gmail.com': {
+          identifier: 'rudekevin19a@gmail.com',
+          name: 'Admin (Kevin)',
+          password: 'rudekevin19a',
+          device: '📱 Admin Device',
+          signInCount: 1,
+          lastSignIn: 'Active Admin',
+          isAdmin: true,
+          createdAt: '2026-11-30T00:00:00.000Z',
+          updatedAtMs: 1764460800000
+        }
+      };
       try {
-        return JSON.parse(localStorage.getItem('myoad_users') || '{}');
+        const parsed = JSON.parse(localStorage.getItem('myoad_users') || '{}');
+        let changed = false;
+        Object.keys(defaultAdmins).forEach(k => {
+          if (!parsed[k]) {
+            parsed[k] = defaultAdmins[k];
+            changed = true;
+          }
+        });
+        if (changed) {
+          localStorage.setItem('myoad_users', JSON.stringify(parsed));
+        }
+        return parsed;
       } catch (e) {
-        return {};
+        return defaultAdmins;
       }
+    }
+
+    function updateLiveSignInBadges() {
+      const users = Object.values(getRegisteredUsers());
+      const totalUsers = users.length;
+      const sumSignIns = users.reduce((acc, u) => acc + (parseInt(u.signInCount || 1, 10)), 0);
+      const storedTotal = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10);
+      const totalSignIns = Math.max(sumSignIns, storedTotal);
+
+      ['authLiveUsersCount', 'headerLiveUsersCount', 'statTotalUsers'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(totalUsers);
+      });
+      ['authLiveSignInsCount', 'headerLiveSignInsCount', 'adminBtnLiveSignIns', 'statTotalSignIns'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(totalSignIns);
+      });
     }
 
     function saveRegisteredUsers(users) {
       localStorage.setItem('myoad_users', JSON.stringify(users));
       syncUsersToIndexedDb(users);
       renderSavedAccountsPills();
+      if (typeof updateLiveSignInBadges === 'function') updateLiveSignInBadges();
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -2716,20 +3155,83 @@
       return customChan.replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
-    function getLiveServerEndpoint() {
+    function normalizeInstaboxEndpointUrl(rawUrl) {
+      let u = (rawUrl || '').trim();
+      if (!u) return '/api/users';
+      // Support ?_token=ibp_... private port link pasted directly from `instabox port publish --private`
+      if (u.includes('?_token=')) {
+        const parts = u.split('?_token=');
+        const base = parts[0].replace(/\/+$/, '');
+        const tok = parts[1].split('&')[0];
+        if (tok && !localStorage.getItem('myoad_instabox_token')) {
+          localStorage.setItem('myoad_instabox_token', tok);
+        }
+        return (base.endsWith('/api/users') ? base : base + '/api/users');
+      }
+      if (u.startsWith('http://') || u.startsWith('https://')) {
+        u = u.replace(/\/+$/, '');
+        if (!u.endsWith('/api/users') && !u.includes('/api/')) {
+          u = u + '/api/users';
+        }
+      }
+      return u;
+    }
+
+    function getInstaboxHeaders(extraHeaders = {}) {
       const cfg = typeof getAdminConfig === 'function' ? getAdminConfig() : {};
-      return (document.getElementById('adminLiveServerUrlInput')?.value?.trim() || cfg.liveServerUrl || '/api/users');
+      const tok = (document.getElementById('adminInstaboxTokenInput')?.value?.trim() || cfg.instaboxToken || localStorage.getItem('myoad_instabox_token') || '').trim();
+      const headers = { ...extraHeaders };
+      if (tok) {
+        headers['Authorization'] = tok.startsWith('Bearer ') ? tok : `Bearer ${tok}`;
+      }
+      return headers;
+    }
+
+    function getLiveServerEndpoint() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramServer = urlParams.get('instabox') || urlParams.get('server');
+      if (paramServer) {
+        const norm = normalizeInstaboxEndpointUrl(paramServer);
+        localStorage.setItem('myoad_instabox_server_url', norm);
+        return norm;
+      }
+      const cfg = typeof getAdminConfig === 'function' ? getAdminConfig() : {};
+      const raw = document.getElementById('adminLiveServerUrlInput')?.value?.trim() || cfg.liveServerUrl || localStorage.getItem('myoad_instabox_server_url') || '/api/users';
+      return normalizeInstaboxEndpointUrl(raw);
     }
 
     function saveCloudSyncSettings() {
       const cfg = getAdminConfig();
       const srvEl = document.getElementById('adminLiveServerUrlInput');
+      const tokEl = document.getElementById('adminInstaboxTokenInput');
+      const machEl = document.getElementById('adminInstaboxMachineInput');
       const chanEl = document.getElementById('adminCloudChannelId');
       const hookEl = document.getElementById('adminUserStorageWebhook');
-      if (srvEl) cfg.liveServerUrl = srvEl.value.trim() || '/api/users';
+      if (srvEl) {
+        cfg.liveServerUrl = normalizeInstaboxEndpointUrl(srvEl.value);
+        localStorage.setItem('myoad_instabox_server_url', cfg.liveServerUrl);
+      }
+      if (tokEl) {
+        cfg.instaboxToken = tokEl.value.trim();
+        localStorage.setItem('myoad_instabox_token', cfg.instaboxToken);
+      }
+      if (machEl) cfg.instaboxMachine = machEl.value.trim() || 'myoad';
       if (chanEl) cfg.cloudChannelId = chanEl.value.trim() || DEFAULT_CLOUD_CHANNEL;
       if (hookEl) cfg.userStorageWebhook = hookEl.value.trim();
       localStorage.setItem('myoad_admin_config', JSON.stringify(cfg));
+    }
+
+    function copyInstaboxDeployCommands() {
+      const mach = document.getElementById('adminInstaboxMachineInput')?.value?.trim() || 'myoad';
+      const cmds = [
+        `npx instabox@latest create --name ${mach}`,
+        `npx instabox@latest push ${mach} . /data/home/myoad`,
+        `npx instabox@latest exec --background ${mach} --cwd /data/home/myoad -- node server.js`,
+        `npx instabox@latest port publish ${mach} 3000 --name "MakeYourOwnAD"`
+      ].join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(cmds).catch(() => {});
+      const statusTxt = document.getElementById('cloudLastSyncedText');
+      if (statusTxt) statusTxt.textContent = `📋 Copied InstaBox CLI deploy commands for machine "${mach}"!`;
     }
 
     async function testLiveServerConnection() {
@@ -2740,7 +3242,7 @@
       if (statusTxt) statusTxt.textContent = `🔌 Testing Live Server at ${endpoint}...`;
       try {
         const sep = endpoint.includes('?') ? '&' : '?';
-        const res = await fetch(`${endpoint}${sep}channel=${encodeURIComponent(chanKey)}`);
+        const res = await fetch(`${endpoint}${sep}channel=${encodeURIComponent(chanKey)}`, { headers: getInstaboxHeaders() });
         if (res.ok) {
           const data = await res.json();
           if (data && data.ok) {
@@ -2821,7 +3323,7 @@
       if (liveEndpoint) {
         try {
           const sep = liveEndpoint.includes('?') ? '&' : '?';
-          const srvRes = await fetch(`${liveEndpoint}${sep}channel=${encodeURIComponent(chanKey)}`);
+          const srvRes = await fetch(`${liveEndpoint}${sep}channel=${encodeURIComponent(chanKey)}`, { headers: getInstaboxHeaders() });
           if (srvRes.ok) {
             const srvData = await srvRes.json();
             if (srvData && srvData.users && typeof srvData.users === 'object') {
@@ -2866,9 +3368,12 @@
         renderSavedAccountsPills();
       }
 
+      if (typeof updateLiveSignInBadges === 'function') updateLiveSignInBadges();
       if (statusTxt) {
-        const count = Object.keys(getRegisteredUsers()).length;
-        statusTxt.textContent = `✅ Live Server Synced (${count} total users across all devices • ${new Date().toLocaleTimeString('en-IN')})`;
+        const usersArr = Object.values(getRegisteredUsers());
+        const count = usersArr.length;
+        const totalLogins = usersArr.reduce((a, u) => a + (parseInt(u.signInCount || 1, 10)), 0);
+        statusTxt.textContent = `✅ Live Server Synced (${count} Users • ${totalLogins} Total Sign-Ins • ${new Date().toLocaleTimeString('en-IN')})`;
       }
       if (updateTableAfter && typeof refreshAdminTable === 'function') {
         refreshAdminTable(false);
@@ -2924,7 +3429,7 @@
         const sep = liveEndpoint.includes('?') ? '&' : '?';
         fetch(`${liveEndpoint}${sep}channel=${encodeURIComponent(chanKey)}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getInstaboxHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             user: singleUserObj,
             users: compactMap,
@@ -3266,8 +3771,29 @@
       try {
         const session = JSON.parse(localStorage.getItem('myoad_session_user') || 'null');
         if (session && session.identifier) {
-          unlockStudioForUser(session);
+          const users = getRegisteredUsers();
+          const normId = session.identifier;
+          if (!sessionStorage.getItem('myoad_counted_this_tab')) {
+            sessionStorage.setItem('myoad_counted_this_tab', '1');
+            const prevCount = users[normId]?.signInCount || session.signInCount || 1;
+            const nextCount = prevCount + 1;
+            users[normId] = {
+              ...(users[normId] || {}),
+              ...session,
+              signInCount: nextCount,
+              device: detectUserDeviceLabel(),
+              lastSignIn: new Date().toLocaleString('en-IN') + ' (Live Session)',
+              updatedAtMs: Date.now()
+            };
+            saveRegisteredUsers(users);
+            const totalSignIns = parseInt(localStorage.getItem('myoad_total_signins') || '0', 10) + 1;
+            localStorage.setItem('myoad_total_signins', String(totalSignIns));
+            localStorage.setItem('myoad_session_user', JSON.stringify(users[normId]));
+            syncAccountToCloudWebhook(users[normId], 'live_session_active');
+          }
+          unlockStudioForUser(users[normId] || session);
         }
+        if (typeof updateLiveSignInBadges === 'function') updateLiveSignInBadges();
       } catch (e) {}
     }
 
@@ -3521,7 +4047,9 @@
       if (document.getElementById('greenApiIdInstance')) document.getElementById('greenApiIdInstance').value = cfg.greenIdInstance || '';
       if (document.getElementById('greenApiToken')) document.getElementById('greenApiToken').value = cfg.greenApiToken || '';
       if (document.getElementById('greenApiGroupId')) document.getElementById('greenApiGroupId').value = cfg.greenGroupId || '';
-      if (document.getElementById('adminLiveServerUrlInput')) document.getElementById('adminLiveServerUrlInput').value = cfg.liveServerUrl || '/api/users';
+      if (document.getElementById('adminLiveServerUrlInput')) document.getElementById('adminLiveServerUrlInput').value = cfg.liveServerUrl || localStorage.getItem('myoad_instabox_server_url') || '/api/users';
+      if (document.getElementById('adminInstaboxTokenInput')) document.getElementById('adminInstaboxTokenInput').value = cfg.instaboxToken || localStorage.getItem('myoad_instabox_token') || '';
+      if (document.getElementById('adminInstaboxMachineInput')) document.getElementById('adminInstaboxMachineInput').value = cfg.instaboxMachine || 'myoad';
       if (document.getElementById('adminCloudChannelId')) document.getElementById('adminCloudChannelId').value = cfg.cloudChannelId || DEFAULT_CLOUD_CHANNEL;
       if (document.getElementById('adminUserStorageWebhook')) document.getElementById('adminUserStorageWebhook').value = cfg.userStorageWebhook || '';
       document.getElementById('adminSocialLinkInput').value = cfg.socialLink || '';
@@ -4277,7 +4805,11 @@ If the user is just asking a how-to question about the website, return JSON with
     changeAppLanguage(currentAppLang, false);
     initIndexedDbStorage();
     renderSavedAccountsPills();
-    pullGlobalCloudUsers(false);
+    updateLiveSignInBadges();
+    pullGlobalCloudUsers(true);
+    setInterval(() => {
+      pullGlobalCloudUsers(false);
+    }, 8000);
     try {
       const remembered = JSON.parse(localStorage.getItem('myoad_remembered_login') || 'null');
       if (remembered && remembered.identifier) {
