@@ -420,9 +420,9 @@
   <!-- AI AD LAB HERO & 1-2-3 PROCESS SECTION -->
   <section id="heroSection" class="border-b border-slate-800/80 bg-gradient-to-b from-indigo-950/30 via-slate-950 to-slate-950 px-6 py-8">
     <div class="max-w-6xl mx-auto text-center space-y-4">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-pink-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-extrabold shadow-lg">
-        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">PRO v40</span>
-        <span>✨ Unique Multi-Architecture AI Ad & 8s Commercial Studio</span>
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-orange-500/20 via-indigo-500/20 to-pink-500/20 border border-orange-400/40 text-indigo-200 text-xs font-extrabold shadow-lg">
+        <span class="px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black uppercase">🦀 RUST PRO v41</span>
+        <span>✨ Powered by Rust (Axum + Tokio) • Multi-Architecture AI Ad & 8s Video Studio</span>
       </div>
       <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
         Create Templates & Posts from <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Just Your Prompt</span>
@@ -1550,9 +1550,9 @@
                     <input id="adminUserStorageWebhook" type="url" placeholder="https://...firebaseio.com" oninput="saveCloudSyncSettings()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white" />
                   </div>
                 </div>
-                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-slate-300 font-mono flex flex-wrap items-center justify-between gap-2">
-                  <span class="truncate">⚡ Quick InstaBox Deploy: <code class="text-emerald-400">bash deploy-instabox.sh</code> (or <code class="text-indigo-300">instabox port publish myoad 3000</code>)</span>
-                  <button type="button" onclick="copyInstaboxDeployCommands()" class="px-2 py-0.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 font-sans font-bold text-[10px] shrink-0">📋 Copy CLI Commands</button>
+                <div class="p-2 rounded-lg bg-slate-950 border border-orange-500/40 text-[10px] text-slate-300 font-mono flex flex-wrap items-center justify-between gap-2">
+                  <span class="truncate">🦀 Rust Server (`src/main.rs`): <code class="text-orange-400">cargo run --release</code> • InstaBox: <code class="text-emerald-400">bash deploy-instabox.sh</code></span>
+                  <button type="button" onclick="copyInstaboxDeployCommands()" class="px-2 py-0.5 rounded bg-orange-600/30 hover:bg-orange-600/50 text-orange-200 font-sans font-bold text-[10px] shrink-0">📋 Copy Rust CLI Commands</button>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span id="cloudLastSyncedText" class="text-[10px] text-emerald-400 font-semibold">InstaBox Server auto-syncing logins across all devices...</span>
@@ -3224,14 +3224,19 @@
     function copyInstaboxDeployCommands() {
       const mach = document.getElementById('adminInstaboxMachineInput')?.value?.trim() || 'myoad';
       const cmds = [
-        `npx instabox@latest create --name ${mach}`,
+        `# Local Rust Server:`,
+        `cargo run --release`,
+        ``,
+        `# InstaBox Cloud Rust Server:`,
+        `npx instabox@latest create --name ${mach} --auto-suspend 0`,
         `npx instabox@latest push ${mach} . /data/home/myoad`,
-        `npx instabox@latest exec --background ${mach} --cwd /data/home/myoad -- node server.js`,
-        `npx instabox@latest port publish ${mach} 3000 --name "MakeYourOwnAD"`
+        `npx instabox@latest exec ${mach} --cwd /data/home/myoad -- cargo build --release`,
+        `npx instabox@latest exec --background ${mach} --cwd /data/home/myoad -- ./target/release/make-your-own-ad-server`,
+        `npx instabox@latest port publish ${mach} 3000 --name "MakeYourOwnAD-Rust"`
       ].join('\n');
       if (navigator.clipboard) navigator.clipboard.writeText(cmds).catch(() => {});
       const statusTxt = document.getElementById('cloudLastSyncedText');
-      if (statusTxt) statusTxt.textContent = `📋 Copied InstaBox CLI deploy commands for machine "${mach}"!`;
+      if (statusTxt) statusTxt.textContent = `📋 Copied Rust (Cargo + InstaBox) deploy commands for machine "${mach}"!`;
     }
 
     async function testLiveServerConnection() {
